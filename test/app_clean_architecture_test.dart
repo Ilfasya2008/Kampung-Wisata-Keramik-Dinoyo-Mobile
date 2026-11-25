@@ -102,13 +102,12 @@ void main() {
       );
     });
 
-    test('Initial shops and products are loaded with real photo assets', () {
+    test('Public shops and products do not silently use local fixtures', () {
       final shops = shopViewModel.allShops;
-      expect(shops.length, greaterThanOrEqualTo(5));
+      expect(shops, isEmpty);
 
       final products = shopViewModel.allProducts;
-      expect(products.length, greaterThanOrEqualTo(6));
-      expect(products.first.imageAsset, contains('assets/images/'));
+      expect(products, isEmpty);
     });
 
     test('Can add a new shop and filter by search query', () {

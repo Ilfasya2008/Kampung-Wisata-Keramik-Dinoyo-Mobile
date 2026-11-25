@@ -366,7 +366,9 @@ class _AiInsightScreenState extends State<AiInsightScreen> {
   }
 
   Widget _insightResultCard(AiInsight insight) {
-    return Container(
+    return Material(
+      color: Colors.transparent,
+      child: Container(
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -382,11 +384,15 @@ class _AiInsightScreenState extends State<AiInsightScreen> {
             children: [
               const Icon(Icons.verified, size: 20, color: AppColors.primary),
               const SizedBox(width: 6),
-              Text('Hasil Insight Kurator Terverifikasi',
-                  style: AppText.inter(
-                      size: 13,
-                      weight: FontWeight.w700,
-                      color: AppColors.primary)),
+              Flexible(
+                child: Text('Hasil Insight Kurator Terverifikasi',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.inter(
+                        size: 13,
+                        weight: FontWeight.w700,
+                        color: AppColors.primary)),
+              ),
               const Spacer(),
               PillChip(insight.category),
             ],
@@ -464,9 +470,11 @@ class _AiInsightScreenState extends State<AiInsightScreen> {
           const SizedBox(height: 16),
 
           // JSON Inspector (Bukti validasi & penyimpanan JSON sesuai Poin 6)
-          Theme(
-            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
+          Material(
+            color: Colors.transparent,
+            child: Theme(
+              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
               tilePadding: EdgeInsets.zero,
               title: Text('Lihat Keluaran JSON Tervalidasi',
                   style: AppText.inter(
@@ -492,10 +500,12 @@ class _AiInsightScreenState extends State<AiInsightScreen> {
                   ),
                 ),
               ],
+              ),
             ),
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -513,11 +523,15 @@ class _AiInsightScreenState extends State<AiInsightScreen> {
             children: [
               Icon(icon, size: 16, color: AppColors.primary),
               const SizedBox(width: 8),
-              Text(title,
-                  style: AppText.inter(
-                      size: 12,
-                      weight: FontWeight.w700,
-                      color: AppColors.ink)),
+              Expanded(
+                child: Text(title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.inter(
+                        size: 12,
+                        weight: FontWeight.w700,
+                        color: AppColors.ink)),
+              ),
             ],
           ),
           const SizedBox(height: 6),

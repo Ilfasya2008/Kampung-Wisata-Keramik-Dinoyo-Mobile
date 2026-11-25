@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../../../../core/constants/app_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/entities/shop.dart';
 import '../models/product_model.dart';
@@ -10,6 +12,8 @@ abstract class ShopLocalDataSource {
   void updateShop(ShopModel shop);
   void deleteShop(String id);
   List<ProductModel> getProducts();
+  Future<List<ShopModel>> fetchPublicLocations();
+  Future<List<ProductModel>> fetchPublicProducts(String slug);
 }
 
 class ShopLocalDataSourceImpl implements ShopLocalDataSource {
@@ -22,6 +26,50 @@ class ShopLocalDataSourceImpl implements ShopLocalDataSource {
   ShopLocalDataSourceImpl(this.prefs) {
     _initProducts();
     _initShops();
+  }
+
+  @override
+  Future<List<ShopModel>> fetchPublicLocations() async {
+    try {
+      final response = await http.get(Uri.parse('${AppConstants.analyticsApiBaseUrl}/public/shops')).timeout(const Duration(seconds: 5));
+      if (response.statusCode != 200) throw Exception('Katalog toko gagal dimuat (${response.statusCode})');
+      final decoded = jsonDecode(response.body);
+      final rows = decoded is List ? decoded : decoded['data'];
+      if (rows is! List) throw const FormatException('Format katalog toko tidak valid');
+      final locations = <ShopModel>[];
+      for (final row in rows) {
+        if (row is! Map<String, dynamic>) continue;
+        final rawCoordinates = row['koordinat'];
+        final coordinates = rawCoordinates is Map
+            ? _validatedCoordinates('${rawCoordinates['latitude']},${rawCoordinates['longitude']}')
+            : _validatedCoordinates(rawCoordinates?.toString());
+        locations.add(ShopModel(
+          id: row['slug']?.toString() ?? '', name: row['nama']?.toString() ?? '',
+          specialty: '', address: row['alamat']?.toString() ?? '', hours: '',
+          workshop: WorkshopStatus.tidakTersedia, coordinates: coordinates,
+        ));
+      }
+      return locations;
+    } catch (_) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<List<ProductModel>> fetchPublicProducts(String slug) async {
+    final response = await http.get(Uri.parse('${AppConstants.analyticsApiBaseUrl}/public/shops/${Uri.encodeComponent(slug)}/products')).timeout(const Duration(seconds: 5));
+    if (response.statusCode != 200) throw Exception('Katalog produk gagal dimuat (${response.statusCode})');
+    final rows = jsonDecode(response.body);
+    if (rows is! List) throw const FormatException('Format katalog produk tidak valid');
+    return rows.map((row) => ProductModel(id: row['id'].toString(), name: row['nama'], description: '', category: row['kategori'], material: row['bahan'] ?? '', technique: row['teknik'] ?? '', stockStatus: row['stokLabel'] ?? '', price: 'Rp ${row['harga']}', imageAsset: row['foto'] ?? '', shopId: slug)).toList();
+  }
+
+  String? _validatedCoordinates(String? value) {
+    if (value == null) return null;
+    final parts = value.split(',');
+    if (parts.length != 2) return null;
+    final lat = double.tryParse(parts[0].trim()), lng = double.tryParse(parts[1].trim());
+    return lat != null && lng != null && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 ? '$lat,$lng' : null;
   }
 
   void _initProducts() {

@@ -14,6 +14,7 @@ class ShopModel extends Shop {
     super.whatsapp,
     super.active,
     super.imageAsset,
+    super.coordinates,
   });
 
   Map<String, dynamic> toJson() => {
@@ -29,6 +30,7 @@ class ShopModel extends Shop {
         'whatsapp': whatsapp,
         'active': active,
         'imageAsset': imageAsset,
+        'coordinates': coordinates,
       };
 
   factory ShopModel.fromJson(Map<String, dynamic> json) {
@@ -52,6 +54,7 @@ class ShopModel extends Shop {
       whatsapp: json['whatsapp'] ?? '',
       active: json['active'] ?? true,
       imageAsset: json['imageAsset'],
+      coordinates: json['coordinates'],
     );
   }
 
@@ -68,6 +71,23 @@ class ShopModel extends Shop {
         whatsapp: whatsapp,
         active: active,
         imageAsset: imageAsset,
+        coordinates: coordinates,
+      );
+
+  Shop toDomainWithCoordinates(String? publicCoordinates) => Shop(
+        id: id,
+        name: name,
+        specialty: '',
+        address: address,
+        hours: '',
+        workshop: workshop,
+        categoryKeys: const [],
+        established: null,
+        about: '',
+        whatsapp: '',
+        active: active,
+        imageAsset: null,
+        coordinates: publicCoordinates ?? coordinates,
       );
 
   factory ShopModel.fromDomain(Shop s) => ShopModel(
@@ -83,5 +103,6 @@ class ShopModel extends Shop {
         whatsapp: s.whatsapp,
         active: s.active,
         imageAsset: s.imageAsset,
+        coordinates: s.coordinates,
       );
 }

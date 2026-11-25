@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/location_service.dart';
 import '../../../../theme/app_theme.dart';
@@ -13,6 +15,7 @@ class DinoyoMapCard extends StatefulWidget {
 }
 
 class _DinoyoMapCardState extends State<DinoyoMapCard> {
+  static const _dinoyo = LatLng(-7.942721, 112.607425);
   final LocationService _locationService = LocationService();
   bool _isCheckingDistance = false;
   String? _distanceInfo;
@@ -48,16 +51,44 @@ class _DinoyoMapCardState extends State<DinoyoMapCard> {
         children: [
           Stack(
             children: [
-              Image.asset(
-                'assets/images/map_dinoyo.jpg',
+              SizedBox(
                 height: 180,
                 width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const ImagePlaceholder(
-                  label: '[ Peta Lokasi Kampung Wisata Keramik Dinoyo ]',
-                  height: 180,
-                  icon: Icons.map_outlined,
-                  radius: 0,
+                child: Semantics(
+                  label: 'Peta OpenStreetMap Kampung Wisata Keramik Dinoyo. Geser dan cubit untuk menggeser atau memperbesar peta.',
+                  child: ExcludeSemantics(
+                    child: FlutterMap(
+                      options: const MapOptions(
+                        initialCenter: _dinoyo,
+                        initialZoom: 15,
+                        interactionOptions: InteractionOptions(
+                          flags: InteractiveFlag.all,
+                        ),
+                      ),
+                      children: [
+                        TileLayer(
+                          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                          userAgentPackageName: 'kampung_wisata_keramik_dinoyo_app',
+                          errorTileCallback: (_, _, _) {},
+                          tileDisplay: const TileDisplay.fadeIn(),
+                        ),
+                        MarkerLayer(
+                          markers: [
+                            Marker(
+                              point: _dinoyo,
+                              width: 42,
+                              height: 48,
+                              child: const Icon(Icons.location_pin, color: Colors.red, size: 42),
+                            ),
+                          ],
+                        ),
+                        RichAttributionWidget(
+                          attributions: [TextSourceAttribution('© OpenStreetMap contributors')],
+                          alignment: AttributionAlignment.bottomRight,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
               Positioned(
@@ -75,7 +106,7 @@ class _DinoyoMapCardState extends State<DinoyoMapCard> {
                     children: [
                       const Icon(Icons.place, size: 14, color: AppColors.background),
                       const SizedBox(width: 4),
-                      Text('Google Maps Terintegrasi',
+                       Text('Peta OpenStreetMap',
                           style: AppText.inter(
                               size: 11,
                               weight: FontWeight.w700,

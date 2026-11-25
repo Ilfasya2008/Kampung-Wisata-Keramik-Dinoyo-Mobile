@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../theme/app_theme.dart';
 import '../../../../utils/launcher.dart';
 import '../../../../widgets/common.dart';
@@ -20,6 +21,29 @@ class ShopProfileScreen extends StatefulWidget {
 }
 
 class _ShopProfileScreenState extends State<ShopProfileScreen> {
+  late Shop _shop;
+  List<Product>? _products;
+  Object? _productsError;
+  bool _productsLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _shop = widget.shop;
+    widget.shopViewModel.getShopWithPublicLocation(widget.shop.id).then((shop) {
+      if (mounted && shop != null) setState(() => _shop = shop);
+    }).catchError((_) {});
+    _loadProducts();
+  }
+  Future<void> _loadProducts() async {
+    if (mounted) setState(() { _productsLoading = true; _productsError = null; });
+    try {
+      final products = await widget.shopViewModel.getPublicProducts(widget.shop.id);
+      if (mounted) setState(() { _products = products; _productsLoading = false; });
+    } catch (error) {
+      if (mounted) setState(() { _productsError = error; _productsLoading = false; });
+    }
+  }
   final _keys = List.generate(4, (_) => GlobalKey());
   int _tab = 0;
   bool _favorite = false;
@@ -30,15 +54,17 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
     setState(() => _tab = i);
     final ctx = _keys[i].currentContext;
     if (ctx != null) {
-      Scrollable.ensureVisible(ctx,
-          duration: const Duration(milliseconds: 350), curve: Curves.easeOut);
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final shop = widget.shop;
-    final products = widget.shopViewModel.allProducts;
+    final shop = _shop;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -53,7 +79,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                   _tabBar(),
                   _section(_keys[0], _about(shop)),
                   _section(_keys[1], _gallery()),
-                  _section(_keys[2], _catalog(products)),
+                  _section(_keys[2], _catalog()),
                   _section(_keys[3], _visitInfo(shop)),
                   const SizedBox(height: 24),
                 ],
@@ -78,8 +104,8 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.zero,
-              child: Image.asset(
-                shop.imageAsset ?? 'assets/images/hero_dinoyo.jpg',
+              child: shop.imageAsset != null ? Image.network(
+                shop.imageAsset!,
                 height: 230,
                 width: double.infinity,
                 fit: BoxFit.cover,
@@ -88,7 +114,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                   height: 230,
                   radius: 0,
                 ),
-              ),
+              ) : const ImagePlaceholder(label: '[ FOTO SAMPUL TOKO / WORKSHOP ]', height: 230, radius: 0),
             ),
             Positioned(
               left: 20,
@@ -109,7 +135,9 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                       const ShareButton(),
                       const SizedBox(width: 8),
                       SquareIconButton(
-                        icon: _favorite ? Icons.favorite : Icons.favorite_border,
+                        icon: _favorite
+                            ? Icons.favorite
+                            : Icons.favorite_border,
                         color: _favorite ? AppColors.brick : AppColors.ink,
                         tooltip: 'Favorit',
                         onPressed: () {
@@ -145,23 +173,29 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: AppColors.white, width: 3),
                     ),
-                    child: const Icon(Icons.storefront_outlined,
-                        size: 28, color: AppColors.primary),
+                    child: const Icon(
+                      Icons.storefront_outlined,
+                      size: 28,
+                      color: AppColors.primary,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(shop.name,
-                            style: AppText.inter(
-                                size: 20,
-                                weight: FontWeight.w700,
-                                height: 1.22)),
+                        Text(
+                          shop.name,
+                          style: AppText.inter(
+                            size: 20,
+                            weight: FontWeight.w700,
+                            height: 1.22,
+                          ),
+                        ),
                         const SizedBox(height: 4),
                         Text(
-                          'Spesialis ${shop.specialty}'
-                          '${shop.established != null ? ' • Est. ${shop.established}' : ''}',
+                          '${shop.specialty.isNotEmpty ? 'Spesialis ${shop.specialty}' : shop.address}'
+                          '${shop.established != null ? ' ΓÇó Est. ${shop.established}' : ''}',
                           style: AppText.body12,
                         ),
                       ],
@@ -174,36 +208,45 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  PillChip(
+                  if (shop.specialty.isNotEmpty) PillChip(
                     shop.workshop.label,
                     icon: Icons.check_circle_outline,
                     background: shop.workshop.background,
                     foreground: shop.workshop.foreground,
                     fontSize: 11,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 6),
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                   ),
                   PillChip(
                     shop.address,
                     icon: Icons.place_outlined,
                     fontSize: 11,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 6),
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
               Row(
-                children: gapped([
-                  _quickInfo(Icons.schedule, hoursShort, 'Jam buka'),
-                  _quickInfo(Icons.groups_outlined, 'Rombongan', 'Workshop'),
-                  _quickInfo(
+                children: gapped(
+                  [
+                    _quickInfo(Icons.schedule, hoursShort, 'Jam buka'),
+                    _quickInfo(Icons.groups_outlined, 'Rombongan', 'Workshop'),
+                    _quickInfo(
                       Icons.storefront_outlined,
                       shop.established != null
                           ? 'Sejak ${shop.established}'
                           : '-',
-                      'Berdiri'),
-                ], 10, horizontal: true),
+                      'Berdiri',
+                    ),
+                  ],
+                  10,
+                  horizontal: true,
+                ),
               ),
             ],
           ),
@@ -213,26 +256,27 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
   }
 
   Widget _quickInfo(IconData icon, String value, String label) => Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border),
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, size: 18, color: AppColors.primary),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            textAlign: TextAlign.center,
+            style: AppText.inter(size: 12, weight: FontWeight.w700),
           ),
-          child: Column(
-            children: [
-              Icon(icon, size: 18, color: AppColors.primary),
-              const SizedBox(height: 6),
-              Text(value,
-                  textAlign: TextAlign.center,
-                  style: AppText.inter(size: 12, weight: FontWeight.w700)),
-              Text(label,
-                  style: AppText.inter(size: 10, color: AppColors.muted)),
-            ],
-          ),
-        ),
-      );
+          Text(label, style: AppText.inter(size: 10, color: AppColors.muted)),
+        ],
+      ),
+    ),
+  );
 
   Widget _tabBar() {
     return Container(
@@ -254,8 +298,9 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                   decoration: BoxDecoration(
                     border: Border(
                       bottom: BorderSide(
-                        color:
-                            i == _tab ? AppColors.primary : Colors.transparent,
+                        color: i == _tab
+                            ? AppColors.primary
+                            : Colors.transparent,
                         width: 2.5,
                       ),
                     ),
@@ -286,9 +331,7 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
           const SectionHeader(title: 'Tentang Toko', fontSize: 18),
           const SizedBox(height: 10),
           Text(
-            shop.about.isNotEmpty
-                ? shop.about
-                : 'Profil pengrajin belum dilengkapi.',
+                shop.about.isNotEmpty ? shop.about : 'Informasi toko lainnya belum tersedia.',
             style: AppText.body13,
           ),
           const SizedBox(height: 24),
@@ -296,8 +339,11 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
             title: 'Lokasi Toko',
             fontSize: 18,
             actionLabel: 'Buka Maps',
-            onAction: () => openMaps(context,
-                '${shop.name}, ${shop.address}, Dinoyo, Kota Malang'),
+            onAction: () => openMaps(
+              context,
+              '${shop.name}, ${shop.address}, Dinoyo, Kota Malang',
+              coordinates: shop.coordinates,
+            ),
           ),
           const SizedBox(height: 10),
           ClipRRect(
@@ -356,7 +402,8 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
     );
   }
 
-  Widget _catalog(List<Product> products) {
+  Widget _catalog() {
+    final products = _products;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
       child: Column(
@@ -365,15 +412,23 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
           Row(
             children: [
               Expanded(
-                child: Text('Katalog Produk Pilihan',
-                    style: AppText.inter(
-                        size: 18, weight: FontWeight.w700, height: 1.22)),
+                child: Text(
+                  'Katalog Produk Pilihan',
+                  style: AppText.inter(
+                    size: 18,
+                    weight: FontWeight.w700,
+                    height: 1.22,
+                  ),
+                ),
               ),
-              Text('${products.length} produk', style: AppText.body12),
+              Text('${products?.length ?? 0} produk', style: AppText.body12),
             ],
           ),
           const SizedBox(height: 12),
-          LayoutBuilder(
+          if (_productsLoading) const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
+          else if (_productsError != null) Column(children: [Text('Katalog gagal dimuat.', style: AppText.body13), TextButton(onPressed: _loadProducts, child: const Text('Coba lagi'))])
+          else if (products == null || products.isEmpty) Text('Belum ada produk publik.', style: AppText.body13)
+          else LayoutBuilder(
             builder: (context, c) {
               final w = (c.maxWidth - 12) / 2;
               return Wrap(
@@ -404,17 +459,8 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
         children: [
           Stack(
             children: [
-              Image.asset(
-                p.imageAsset,
-                height: 130,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const ImagePlaceholder(
-                  label: '[ Foto Produk ]',
-                  height: 130,
-                  radius: 0,
-                ),
-              ),
+              Image.network(p.imageAsset, height: 130, width: double.infinity, fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const ImagePlaceholder(label: '[ Foto Produk ]', height: 130, radius: 0)),
               Positioned(
                 left: 8,
                 top: 8,
@@ -422,8 +468,10 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                   p.category,
                   background: AppColors.white,
                   fontSize: 10,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                 ),
               ),
             ],
@@ -433,15 +481,19 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(p.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.inter(size: 13, weight: FontWeight.w700)),
+                Text(
+                  p.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.inter(size: 13, weight: FontWeight.w700),
+                ),
                 const SizedBox(height: 4),
-                Text(p.description,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.inter(size: 11, color: AppColors.muted)),
+                Text(
+                [p.material, p.technique, p.stockStatus].where((value) => value.isNotEmpty).join(' · '),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.inter(size: 11, color: AppColors.muted),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   p.price ?? 'Hubungi pengrajin',
@@ -461,26 +513,26 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
 
   Widget _visitInfo(Shop shop) {
     Widget row(IconData icon, String text) => Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: AppColors.tan,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, size: 16, color: AppColors.primary),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(text, style: AppText.body13),
-              ),
-            ),
-          ],
-        );
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: AppColors.tan,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 16, color: AppColors.primary),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(text, style: AppText.body13),
+          ),
+        ),
+      ],
+    );
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
@@ -488,7 +540,9 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SectionHeader(
-              title: 'Informasi Kunjungan & Edukasi', fontSize: 18),
+            title: 'Informasi Kunjungan & Edukasi',
+            fontSize: 18,
+          ),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(16),
@@ -499,8 +553,10 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
             child: Column(
               children: gapped([
                 row(Icons.schedule, 'Jam operasional: ${shop.hours}'),
-                row(Icons.groups_outlined,
-                    'Workshop edukasi tersedia untuk rombongan sekolah, instansi & keluarga. Hubungi via WhatsApp untuk reservasi.'),
+                row(
+                  Icons.groups_outlined,
+                  'Workshop edukasi tersedia untuk rombongan sekolah, instansi & keluarga. Hubungi via WhatsApp untuk reservasi.',
+                ),
               ], 12),
             ),
           ),
@@ -522,17 +578,23 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
           child: Row(
             children: [
-              AppButton(
-                label: 'Tanya Jadwal',
-                variant: AppButtonVariant.outline,
-                icon: Icons.calendar_today_outlined,
-                expand: false,
-                minHeight: 50,
-                onPressed: () => openWhatsApp(
-                  context,
-                  phone: shop.whatsapp,
-                  message:
-                      'Halo ${shop.name}, saya ingin menanyakan jadwal kunjungan/workshop keramik.',
+              Expanded(
+                child: AppButton(
+                  label: MediaQuery.sizeOf(context).width < 360
+                      ? 'Jadwal'
+                      : 'Tanya Jadwal',
+                  variant: AppButtonVariant.outline,
+                  icon: Icons.calendar_today_outlined,
+                  expand: false,
+                  minHeight: 50,
+                  onPressed: () => openWhatsApp(
+                    context,
+                    phone: shop.whatsapp,
+                    tokoSlug: shop.id,
+                    sumber: 'mobile-shop-profile-jadwal',
+                    message:
+                        'Halo ${shop.name}, saya ingin menanyakan jadwal kunjungan/workshop keramik.',
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -545,6 +607,8 @@ class _ShopProfileScreenState extends State<ShopProfileScreen> {
                   onPressed: () => openWhatsApp(
                     context,
                     phone: shop.whatsapp,
+                    tokoSlug: shop.id,
+                    sumber: 'mobile-shop-profile-kontak',
                     message:
                         'Halo ${shop.name}, saya tertarik dengan produk keramik Anda.',
                   ),

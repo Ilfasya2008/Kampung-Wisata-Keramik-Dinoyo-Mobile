@@ -28,6 +28,18 @@ class ShopViewModel extends ChangeNotifier {
   bool? _activeFilter;
   bool _ascending = true;
   String? _errorMessage;
+  bool _loading = false;
+  bool get loading => _loading;
+  Future<void> loadPublicCatalog() async {
+    _loading = true;
+    notifyListeners();
+    try { await getShops.repository.refreshPublicLocations(); _errorMessage = null; }
+    catch (e) { _errorMessage = e.toString(); }
+    _loading = false;
+    notifyListeners();
+  }
+  Future<List<Product>> getPublicProducts(String slug) async =>
+      getShops.repository.getPublicProducts(slug);
 
   String get searchQuery => _searchQuery;
   String get selectedCategory => _selectedCategory;
@@ -37,6 +49,10 @@ class ShopViewModel extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   List<Shop> get allShops => getShops.execute();
+  Future<Shop?> getShopWithPublicLocation(String id) async {
+    await getShops.repository.refreshPublicLocations();
+    return getShops.repository.getShopById(id);
+  }
   List<Product> get allProducts => getProducts.execute();
 
   List<Shop> get filteredShops {

@@ -42,6 +42,7 @@ class Shop {
   final String whatsapp;
   final bool active;
   final String? imageAsset;
+  final String? coordinates;
 
   const Shop({
     required this.id,
@@ -56,6 +57,7 @@ class Shop {
     this.whatsapp = '',
     this.active = true,
     this.imageAsset,
+    this.coordinates,
   });
 
   String get addressShort => address.split(' No.').first;
@@ -72,6 +74,7 @@ class Shop {
     String? whatsapp,
     bool? active,
     String? imageAsset,
+    String? coordinates,
   }) =>
       Shop(
         id: id,
@@ -86,5 +89,6 @@ class Shop {
         whatsapp: whatsapp ?? this.whatsapp,
         active: active ?? this.active,
         imageAsset: imageAsset ?? this.imageAsset,
+        coordinates: coordinates ?? this.coordinates,
       );
 }

@@ -8,7 +8,7 @@
     <application
         android:label="kampung_wisata_keramik_dinoyo_app"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
             android:exported="true"

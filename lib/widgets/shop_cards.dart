@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../features/shops/domain/entities/shop.dart';
 import '../features/shops/presentation/views/shop_profile_screen.dart';
 import '../features/shops/presentation/viewmodels/shop_viewmodel.dart';
@@ -6,13 +7,15 @@ import '../theme/app_theme.dart';
 import '../utils/launcher.dart';
 import 'common.dart';
 
-void openShopProfile(BuildContext context, Shop shop, ShopViewModel shopViewModel) {
+void openShopProfile(
+  BuildContext context,
+  Shop shop,
+  ShopViewModel shopViewModel,
+) {
   Navigator.of(context).push(
     MaterialPageRoute(
-      builder: (_) => ShopProfileScreen(
-        shop: shop,
-        shopViewModel: shopViewModel,
-      ),
+      builder: (_) =>
+          ShopProfileScreen(shop: shop, shopViewModel: shopViewModel),
     ),
   );
 }
@@ -23,17 +26,19 @@ class ShopListCard extends StatelessWidget {
   const ShopListCard({super.key, required this.shop, this.viewModel});
 
   Widget _meta(IconData icon, String text) => Row(
-        children: [
-          Icon(icon, size: 13, color: AppColors.muted),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.body12),
-          ),
-        ],
-      );
+    children: [
+      Icon(icon, size: 13, color: AppColors.muted),
+      const SizedBox(width: 6),
+      Expanded(
+        child: Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppText.body12,
+        ),
+      ),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -52,8 +57,8 @@ class ShopListCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(14),
-                child: Image.asset(
-                  shop.imageAsset ?? 'assets/images/product_vas_bunga.jpg',
+                child: shop.imageAsset != null ? Image.network(
+                  shop.imageAsset!,
                   width: 104,
                   height: 112,
                   fit: BoxFit.cover,
@@ -63,7 +68,7 @@ class ShopListCard extends StatelessWidget {
                     height: 112,
                     radius: 14,
                   ),
-                ),
+                ) : const ImagePlaceholder(label: '[ Foto Toko ]', width: 104, height: 112, radius: 14),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -72,13 +77,12 @@ class ShopListCard extends StatelessWidget {
                   children: [
                     Text(shop.name, style: AppText.cardTitle),
                     const SizedBox(height: 6),
-                    _meta(Icons.sell_outlined, shop.specialty),
+                    if (shop.specialty.isNotEmpty) _meta(Icons.sell_outlined, shop.specialty),
                     const SizedBox(height: 4),
                     _meta(Icons.place_outlined, shop.address),
                     const SizedBox(height: 4),
-                    _meta(Icons.schedule, shop.hours),
-                    const SizedBox(height: 8),
-                    WorkshopChip(shop.workshop),
+                    if (shop.hours.isNotEmpty) _meta(Icons.schedule, shop.hours),
+                    if (shop.workshop != WorkshopStatus.tidakTersedia) ...[const SizedBox(height: 8), WorkshopChip(shop.workshop)],
                   ],
                 ),
               ),
@@ -95,17 +99,22 @@ class ShopListCard extends StatelessWidget {
                     if (viewModel != null) {
                       openShopProfile(context, shop, viewModel!);
                     } else {
-                      Navigator.of(context).pushNamed('/profile_shop', arguments: shop);
+                      Navigator.of(context)
+                          .pushNamed('/profile_shop', arguments: shop);
                     }
                   },
                 ),
               ),
               const SizedBox(width: 8),
               WhatsAppIconButton(
+                semanticLabel: 'Hubungi ${shop.name} via WhatsApp',
                 onPressed: () => openWhatsApp(
                   context,
                   phone: shop.whatsapp,
-                  message: 'Halo ${shop.name}, saya ingin bertanya seputar keramik.',
+                  tokoSlug: shop.id,
+                  sumber: 'mobile-shop-card',
+                  message:
+                      'Halo ${shop.name}, saya ingin bertanya seputar keramik.',
                 ),
               ),
             ],
@@ -171,7 +180,15 @@ class ShopPreviewCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     WhatsAppIconButton(
-                      onPressed: () => openWhatsApp(context, phone: shop.whatsapp),
+                      semanticLabel: 'Hubungi ${shop.name} via WhatsApp',
+                      onPressed: () => openWhatsApp(
+                        context,
+                        phone: shop.whatsapp,
+                        tokoSlug: shop.id,
+                        sumber: 'mobile-shop-preview',
+                        message:
+                            'Halo ${shop.name}, saya ingin bertanya seputar keramik.',
+                      ),
                     ),
                   ],
                 ),

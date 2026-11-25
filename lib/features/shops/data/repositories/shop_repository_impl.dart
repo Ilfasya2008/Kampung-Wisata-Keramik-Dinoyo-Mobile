@@ -6,13 +6,37 @@ import '../models/shop_model.dart';
 
 class ShopRepositoryImpl implements ShopRepository {
   final ShopLocalDataSource localDataSource;
+  List<ShopModel>? _publicLocations;
+  String? _publicLocationsError;
+  String? get publicLocationsError => _publicLocationsError;
 
   ShopRepositoryImpl(this.localDataSource);
 
   @override
   List<Shop> getShops() {
-    return localDataSource.getShops().map((m) => m.toDomain()).toList();
+    return (_publicLocations ?? const <ShopModel>[]).map((shop) => shop.toDomainWithCoordinates(shop.coordinates)).toList();
   }
+
+  Future<Shop?> getShopByIdWithPublicLocation(String id) async {
+    await refreshPublicLocations();
+    return getShopById(id);
+  }
+
+  @override
+  Future<void> refreshPublicLocations() async {
+    try {
+      _publicLocations = await localDataSource.fetchPublicLocations();
+      _publicLocationsError = null;
+    } catch (error) {
+      _publicLocations = null;
+      _publicLocationsError = error.toString();
+      rethrow;
+    }
+  }
+
+  @override
+  Future<List<Product>> getPublicProducts(String slug) async =>
+      (await localDataSource.fetchPublicProducts(slug)).map((m) => m.toDomain()).toList();
 
   @override
   Shop? getShopById(String id) {
@@ -27,6 +51,7 @@ class ShopRepositoryImpl implements ShopRepository {
   @override
   void addShop(Shop shop) {
     localDataSource.addShop(ShopModel.fromDomain(shop));
+    _publicLocations ??= localDataSource.getShops();
   }
 
   @override
@@ -41,15 +66,11 @@ class ShopRepositoryImpl implements ShopRepository {
 
   @override
   List<Product> getProducts() {
-    return localDataSource.getProducts().map((m) => m.toDomain()).toList();
+    return const [];
   }
 
   @override
   List<Product> getProductsByShopId(String shopId) {
-    return localDataSource
-        .getProducts()
-        .where((p) => p.shopId == shopId)
-        .map((m) => m.toDomain())
-        .toList();
+    return const [];
   }
 }

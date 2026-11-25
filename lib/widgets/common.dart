@@ -5,7 +5,11 @@ import '../theme/app_theme.dart';
 import '../utils/launcher.dart';
 
 /// Inserts [gap] between children (works in Row and Column).
-List<Widget> gapped(List<Widget> children, double gap, {bool horizontal = false}) {
+List<Widget> gapped(
+  List<Widget> children,
+  double gap, {
+  bool horizontal = false,
+}) {
   final out = <Widget>[];
   for (var i = 0; i < children.length; i++) {
     if (i > 0) {
@@ -63,9 +67,10 @@ class ImagePlaceholder extends StatelessWidget {
                     label,
                     textAlign: TextAlign.center,
                     style: AppText.inter(
-                        size: 10,
-                        weight: FontWeight.w600,
-                        color: AppColors.muted),
+                      size: 10,
+                      weight: FontWeight.w600,
+                      color: AppColors.muted,
+                    ),
                   ),
                 ],
               ],
@@ -100,7 +105,10 @@ class SectionHeader extends StatelessWidget {
             child: Text(
               title,
               style: AppText.inter(
-                  size: fontSize, weight: FontWeight.w700, height: 1.22),
+                size: fontSize,
+                weight: FontWeight.w700,
+                height: 1.22,
+              ),
             ),
           ),
           if (actionLabel != null)
@@ -108,19 +116,27 @@ class SectionHeader extends StatelessWidget {
               onTap: onAction,
               borderRadius: BorderRadius.circular(8),
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 10,
+                  horizontal: 6,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(actionLabel!,
-                        style: AppText.inter(
-                            size: 13,
-                            weight: FontWeight.w600,
-                            color: AppColors.primary)),
+                    Text(
+                      actionLabel!,
+                      style: AppText.inter(
+                        size: 13,
+                        weight: FontWeight.w600,
+                        color: AppColors.primary,
+                      ),
+                    ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.arrow_forward,
-                        size: 14, color: AppColors.primary),
+                    const Icon(
+                      Icons.arrow_forward,
+                      size: 14,
+                      color: AppColors.primary,
+                    ),
                   ],
                 ),
               ),
@@ -169,9 +185,10 @@ class PillChip extends StatelessWidget {
               label,
               overflow: TextOverflow.ellipsis,
               style: AppText.inter(
-                  size: fontSize,
-                  weight: FontWeight.w600,
-                  color: foreground),
+                size: fontSize,
+                weight: FontWeight.w600,
+                color: foreground,
+              ),
             ),
           ),
         ],
@@ -187,12 +204,12 @@ class WorkshopChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PillChip(
-        short ? status.shortLabel : status.label,
-        background: status.background,
-        foreground: status.foreground,
-        fontSize: 10,
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      );
+    short ? status.shortLabel : status.label,
+    background: status.background,
+    foreground: status.foreground,
+    fontSize: 10,
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+  );
 }
 
 enum AppButtonVariant { primary, outline, whatsapp }
@@ -268,9 +285,10 @@ class AppButton extends StatelessWidget {
                       label,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.inter(
-                          size: fontSize,
-                          weight: FontWeight.w600,
-                          color: fg),
+                        size: fontSize,
+                        weight: FontWeight.w600,
+                        color: fg,
+                      ),
                     ),
                   ),
                   if (trailingIcon != null) ...[
@@ -336,25 +354,37 @@ class SquareIconButton extends StatelessWidget {
 }
 
 class WhatsAppIconButton extends StatelessWidget {
-  const WhatsAppIconButton({super.key, required this.onPressed});
+  const WhatsAppIconButton({
+    super.key,
+    required this.onPressed,
+    required this.semanticLabel,
+  });
   final VoidCallback onPressed;
+  final String semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(12);
     return Tooltip(
-      message: 'Hubungi via WhatsApp',
+      message: semanticLabel,
       child: Material(
         color: AppColors.whatsapp,
         borderRadius: radius,
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: radius,
-          child: const SizedBox(
-            width: 48,
-            height: 48,
-            child: Icon(Icons.chat_bubble_outline_rounded,
-                size: 18, color: AppColors.white),
+        child: Semantics(
+          button: true,
+          label: semanticLabel,
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: radius,
+            child: const SizedBox(
+              width: 48,
+              height: 48,
+              child: Icon(
+                Icons.chat_bubble_outline_rounded,
+                size: 18,
+                color: AppColors.white,
+              ),
+            ),
           ),
         ),
       ),
@@ -399,10 +429,11 @@ class AppTopBar extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: AppText.inter(size: 18, weight: FontWeight.w700)),
-                if (subtitle != null)
-                  Text(subtitle!, style: AppText.body12),
+                Text(
+                  title,
+                  style: AppText.inter(size: 18, weight: FontWeight.w700),
+                ),
+                if (subtitle != null) Text(subtitle!, style: AppText.body12),
               ],
             ),
           ),
@@ -417,18 +448,17 @@ class ShareButton extends StatelessWidget {
   const ShareButton({super.key});
   @override
   Widget build(BuildContext context) => SquareIconButton(
-        icon: Icons.share_outlined,
-        tooltip: 'Bagikan',
-        onPressed: () => showToast(context, 'Fitur bagikan belum tersedia.'),
-      );
+    icon: Icons.share_outlined,
+    tooltip: 'Bagikan',
+    onPressed: () => showToast(context, 'Fitur bagikan belum tersedia.'),
+  );
 }
 
 /// Dark brown call-to-action card ("Ingin Berkunjung atau Belajar Langsung?").
 class WorkshopCta extends StatelessWidget {
   const WorkshopCta({
     super.key,
-    this.description =
-        'Hubungi pengrajin untuk info kunjungan, workshop, dan pemesanan khusus.',
+    this.description = 'Hubungi pengrajin untuk info kunjungan, workshop, dan pemesanan khusus.',
   });
   final String description;
 
@@ -446,15 +476,20 @@ class WorkshopCta extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Ingin Berkunjung atau Belajar Langsung?',
-                style: AppText.inter(
-                    size: 20,
-                    weight: FontWeight.w700,
-                    height: 1.22,
-                    color: AppColors.background)),
+            Text(
+              'Ingin Berkunjung atau Belajar Langsung?',
+              style: AppText.inter(
+                size: 20,
+                weight: FontWeight.w700,
+                height: 1.22,
+                color: AppColors.background,
+              ),
+            ),
             const SizedBox(height: 10),
-            Text(description,
-                style: AppText.inter(size: 13, color: AppColors.tan)),
+            Text(
+              description,
+              style: AppText.inter(size: 13, color: AppColors.tan),
+            ),
             const SizedBox(height: 14),
             AppButton(
               label: 'Hubungi via WhatsApp',
@@ -543,7 +578,9 @@ class FilterPill extends StatelessWidget {
       color: selected ? AppColors.primary : AppColors.white,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: selected ? BorderSide.none : const BorderSide(color: AppColors.border),
+        side: selected
+            ? BorderSide.none
+            : const BorderSide(color: AppColors.border),
       ),
       child: InkWell(
         onTap: onTap,
@@ -564,7 +601,7 @@ class FilterPill extends StatelessWidget {
   }
 }
 
-/// Simple page indicator row "‹ 1 2 3 ›" (visual only).
+/// Simple page indicator row "ΓÇ╣ 1 2 3 ΓÇ║" (visual only).
 class Pagination extends StatefulWidget {
   const Pagination({super.key, this.pages = 3});
   final int pages;
@@ -581,7 +618,9 @@ class _PaginationState extends State<Pagination> {
       color: active ? AppColors.primary : AppColors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
-        side: active ? BorderSide.none : const BorderSide(color: AppColors.border),
+        side: active
+            ? BorderSide.none
+            : const BorderSide(color: AppColors.border),
       ),
       child: InkWell(
         onTap: onTap,
@@ -608,12 +647,28 @@ class _PaginationState extends State<Pagination> {
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
-      children: gapped([
-        _cell('‹', onTap: () => setState(() => _page = (_page - 1).clamp(1, widget.pages))),
-        for (var i = 1; i <= widget.pages; i++)
-          _cell('$i', active: i == _page, onTap: () => setState(() => _page = i)),
-        _cell('›', onTap: () => setState(() => _page = (_page + 1).clamp(1, widget.pages))),
-      ], 8, horizontal: true),
+      children: gapped(
+        [
+          _cell(
+            'ΓÇ╣',
+            onTap: () =>
+                setState(() => _page = (_page - 1).clamp(1, widget.pages)),
+          ),
+          for (var i = 1; i <= widget.pages; i++)
+            _cell(
+              '$i',
+              active: i == _page,
+              onTap: () => setState(() => _page = i),
+            ),
+          _cell(
+            'ΓÇ║',
+            onTap: () =>
+                setState(() => _page = (_page + 1).clamp(1, widget.pages)),
+          ),
+        ],
+        8,
+        horizontal: true,
+      ),
     );
   }
 }

@@ -20,6 +20,7 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
   void initState() {
     super.initState();
     _search.text = widget.viewModel.searchQuery;
+    widget.viewModel.loadPublicCatalog();
   }
 
   @override
@@ -78,8 +79,12 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
                     _resultMeta(vm, shops.length),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: shops.isEmpty
-                          ? Padding(
+                        child: vm.loading
+                            ? const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()))
+                            : vm.errorMessage != null
+                                ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text('Katalog gagal dimuat. Periksa koneksi dan coba lagi.', style: AppText.body13), TextButton(onPressed: vm.loadPublicCatalog, child: const Text('Coba lagi'))]))
+                                : shops.isEmpty
+                            ? Padding(
                               padding: const EdgeInsets.symmetric(vertical: 40),
                               child: Center(
                                 child: Text('Tidak ada toko yang cocok.',
@@ -88,7 +93,7 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
                             )
                           : Column(
                               children: gapped([
-                                for (final s in shops) ShopListCard(shop: s),
+                                for (final s in shops) ShopListCard(shop: s, viewModel: vm),
                               ], 14),
                             ),
                     ),

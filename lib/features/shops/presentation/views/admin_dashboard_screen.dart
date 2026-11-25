@@ -439,7 +439,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     const SizedBox(height: 2),
                     Row(
                       children: [
-                        Text('${s.specialty} •', style: AppText.body12),
+                        Flexible(
+                          child: Text('${s.specialty} •',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.body12),
+                        ),
                         const SizedBox(width: 4),
                         const Icon(Icons.place_outlined,
                             size: 12, color: AppColors.muted),

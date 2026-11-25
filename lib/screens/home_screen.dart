@@ -68,7 +68,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   _hero(),
                   _quickMenu(),
                   _aiAdvisorBanner(),
-                  _productShowcase(),
                   _about(),
                   _timelinePreview(),
                   _mapSection(),
@@ -387,105 +386,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _productShowcase() {
-    final products = widget.shopViewModel.allProducts;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(
-          title: 'Koleksi Produk Pilihan Dinoyo',
-          fontSize: 18,
-          actionLabel: 'Lihat Semua',
-          onAction: () => widget.onNavigate(AppTab.direktori),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 240,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            itemCount: products.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 14),
-            itemBuilder: (context, index) {
-              final p = products[index];
-              return Container(
-                width: 180,
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.border),
-                  boxShadow: AppShadows.card,
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Stack(
-                      children: [
-                        Image.asset(
-                          p.imageAsset,
-                          height: 115,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const ImagePlaceholder(
-                            label: '[ Produk ]',
-                            height: 115,
-                            radius: 0,
-                          ),
-                        ),
-                        Positioned(
-                          left: 8,
-                          top: 8,
-                          child: PillChip(
-                            p.category,
-                            background: AppColors.white,
-                            fontSize: 9,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(p.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.inter(
-                                  size: 12, weight: FontWeight.w700)),
-                          const SizedBox(height: 2),
-                          Text(p.description,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.inter(
-                                  size: 10, color: AppColors.muted)),
-                          const SizedBox(height: 6),
-                          Text(
-                            p.price ?? 'Hubungi Pengrajin',
-                            style: AppText.inter(
-                              size: 12,
-                              weight: FontWeight.w700,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
-        const SizedBox(height: 24),
-      ],
     );
   }
 

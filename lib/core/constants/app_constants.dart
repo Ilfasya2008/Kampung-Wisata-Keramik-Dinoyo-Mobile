@@ -1,4 +1,8 @@
 class AppConstants {
+  static const String analyticsApiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://10.0.2.2:4000/api',
+  );
   static const String appName = 'Kampung Wisata Keramik Dinoyo';
   static const String appSubtitle = 'Portofolio digital & direktori budaya';
 

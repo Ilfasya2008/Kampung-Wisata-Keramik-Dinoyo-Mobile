@@ -113,55 +113,77 @@ $userPrompt
     required String query,
     String? apiKey,
   }) async {
-    final fullPrompt = buildStructuredPrompt(query);
-
-    // Jika ada API Key, panggil REST API Gemini
-    if (apiKey != null && apiKey.trim().isNotEmpty) {
+    // 1. Prefer Backend AI Proxy (Gemini 3.5 Flash-Lite + RAG data toko & produk riil)
+    if (apiKey == null || apiKey.trim().isEmpty) {
       try {
-        final url = Uri.parse(
-          'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey.trim()}',
-        );
-
+        final baseUrl = kIsWeb ? 'http://localhost:4000/api' : AppConstants.analyticsApiBaseUrl;
+        final backendUrl = Uri.parse('$baseUrl/public/ai-curator');
         final response = await http.post(
-          url,
+          backendUrl,
           headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({
-            'contents': [
-              {
-                'parts': [
-                  {'text': fullPrompt}
-                ]
-              }
-            ],
-            'generationConfig': {
-              'temperature': 0.4,
-              'responseMimeType': 'application/json',
-            }
-          }),
-        );
+          body: jsonEncode({'prompt': query}),
+        ).timeout(const Duration(seconds: 15));
 
         if (response.statusCode == 200) {
           final data = jsonDecode(response.body);
-          final candidates = data['candidates'] as List?;
-          if (candidates != null && candidates.isNotEmpty) {
-            final content = candidates[0]['content'];
-            final parts = content?['parts'] as List?;
-            if (parts != null && parts.isNotEmpty) {
-              final rawText = parts[0]['text']?.toString() ?? '';
-              final validated = _cleanAndParseJson(rawText);
-              if (validated != null) return validated;
-            }
-          }
+          final validated = AiValidatedResponse.fromMap(data);
+          return validated;
         } else {
-          debugPrint('Gemini API returned status ${response.statusCode}: ${response.body}');
+          debugPrint('Backend AI curator returned status ${response.statusCode}: ${response.body}');
         }
       } catch (e) {
-        debugPrint('Gemini API call failed, falling back to local engine: $e');
+        debugPrint('Backend AI proxy unavailable, falling back to local engine: $e');
       }
+    } else {
+      // 2. API KEY dari user (Direct call via Gemini)
+      final fullPrompt = buildStructuredPrompt(query);
+      final modelsToTry = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'];
+      for (final model in modelsToTry) {
+        try {
+          final url = Uri.parse(
+            'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=${apiKey.trim()}',
+          );
+          final response = await http.post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'contents': [
+                {
+                  'parts': [
+                    {'text': fullPrompt}
+                  ]
+                }
+              ],
+              'generationConfig': {
+                'temperature': 0.4,
+                'responseMimeType': 'application/json',
+              }
+            }),
+          );
+
+          if (response.statusCode == 200) {
+            final data = jsonDecode(response.body);
+            final candidates = data['candidates'] as List?;
+            if (candidates != null && candidates.isNotEmpty) {
+              final content = candidates[0]['content'];
+              final parts = content?['parts'] as List?;
+              if (parts != null && parts.isNotEmpty) {
+                final rawText = parts[0]['text']?.toString() ?? '';
+                final validated = _cleanAndParseJson(rawText);
+                if (validated != null) return validated;
+              }
+            }
+          } else {
+            debugPrint('Gemini ($model) returned status ${response.statusCode}: ${response.body}');
+          }
+        } catch (e) {
+          debugPrint('Gemini ($model) call failed: $e');
+        }
+      }
+
     }
 
-    // Fallback: Smart Local Generative Engine berbasis pengetahuan Dinoyo
-    // Menghasilkan format JSON yang tervalidasi secara presisi
+    // 3. Fallback: Smart Local Generative Engine berbasis pengetahuan Dinoyo
     return _generateLocalIntelligentInsight(query);
   }
 
