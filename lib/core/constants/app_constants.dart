@@ -57,7 +57,7 @@ class AppConstants {
   static const String geminiOutputSchema = '''
 {
   "title": "String (Judul insight menarik)",
-  "category": "String (Semi-Porselen | Gerabah | Galeri Suvenir | Workshop Edukasi | Porselen Halus)",
+  "category": "String (Semi-Porselen | Gerabah | Galeri Suvenir | Workshop Edukasi | Keramik Hias | Porselen Halus)",
   "ceramic_recommendation": "String (Rekomendasi jenis keramik spesifik beserta alasan estetika & fungsional)",
   "cultural_significance": "String (Makna filosofis, sejarah atau keunikan teknik Dinoyo)",
   "estimated_budget": "String (Rentang perkiraan harga dalam Rupiah, misal: Rp 75.000 - Rp 350.000)",

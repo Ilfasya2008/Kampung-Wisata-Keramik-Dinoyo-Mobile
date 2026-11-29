@@ -116,7 +116,7 @@ $userPrompt
     // 1. Prefer Backend AI Proxy (Gemini 3.5 Flash-Lite + RAG data toko & produk riil)
     if (apiKey == null || apiKey.trim().isEmpty) {
       try {
-        final baseUrl = kIsWeb ? 'http://localhost:4000/api' : AppConstants.analyticsApiBaseUrl;
+        final baseUrl = AppConstants.analyticsApiBaseUrl;
         final backendUrl = Uri.parse('$baseUrl/public/ai-curator');
         final response = await http.post(
           backendUrl,
