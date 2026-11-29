@@ -99,6 +99,7 @@ class InjectionContainer {
       updateShopUseCase: updateShop,
       deleteShopUseCase: deleteShop,
       getProducts: getProducts,
+      prefs: prefs,
     );
 
     historyViewModel = HistoryViewModel(

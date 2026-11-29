@@ -1,10 +1,29 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../../../../core/constants/app_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/entities/shop.dart';
 import '../models/product_model.dart';
 import '../models/shop_model.dart';
+
+String _formatRupiah(Object? raw) {
+  final value = switch (raw) {
+    final int n => n,
+    final num n when n == n.truncateToDouble() => n.toInt(),
+    _ => int.tryParse(raw?.toString().trim() ?? ''),
+  };
+  if (value == null) return 'Rp $raw';
+  final sign = value < 0 ? '-' : '';
+  final grouped = value.abs().toString().replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (_) => '.',
+  );
+  return 'Rp $sign$grouped';
+}
+
+@visibleForTesting
+String formatRupiah(Object? raw) => _formatRupiah(raw);
 
 abstract class ShopLocalDataSource {
   List<ShopModel> getShops();
@@ -43,11 +62,9 @@ class ShopLocalDataSourceImpl implements ShopLocalDataSource {
         final coordinates = rawCoordinates is Map
             ? _validatedCoordinates('${rawCoordinates['latitude']},${rawCoordinates['longitude']}')
             : _validatedCoordinates(rawCoordinates?.toString());
-        locations.add(ShopModel(
-          id: row['slug']?.toString() ?? '', name: row['nama']?.toString() ?? '',
-          specialty: '', address: row['alamat']?.toString() ?? '', hours: '',
-          workshop: WorkshopStatus.tidakTersedia, coordinates: coordinates,
-        ));
+        locations.add(
+          ShopModel.fromPublicApi(row, coordinates: coordinates),
+        );
       }
       return locations;
     } catch (_) {
@@ -61,7 +78,7 @@ class ShopLocalDataSourceImpl implements ShopLocalDataSource {
     if (response.statusCode != 200) throw Exception('Katalog produk gagal dimuat (${response.statusCode})');
     final rows = jsonDecode(response.body);
     if (rows is! List) throw const FormatException('Format katalog produk tidak valid');
-    return rows.map((row) => ProductModel(id: row['id'].toString(), name: row['nama'], description: '', category: row['kategori'], material: row['bahan'] ?? '', technique: row['teknik'] ?? '', stockStatus: row['stokLabel'] ?? '', price: 'Rp ${row['harga']}', imageAsset: row['foto'] ?? '', shopId: slug)).toList();
+    return rows.map((row) => ProductModel(id: row['id'].toString(), name: row['nama'], description: '', category: row['kategori'], material: row['bahan'] ?? '', technique: row['teknik'] ?? '', stockStatus: row['stokLabel'] ?? '', price: _formatRupiah(row['harga']), imageAsset: row['foto'] ?? '', shopId: slug)).toList();
   }
 
   String? _validatedCoordinates(String? value) {

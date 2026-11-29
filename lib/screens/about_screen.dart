@@ -16,33 +16,51 @@ class AboutScreen extends StatefulWidget {
 class _AboutScreenState extends State<AboutScreen> {
   final _paguyubanKey = GlobalKey();
 
+  void _openHistoryTab() {
+    widget.onNavigate(AppTab.sejarah);
+    final nav = Navigator.of(context);
+    if (nav.canPop()) {
+      nav.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: Column(
-        children: [
-          const AppTopBar(
-            title: 'Tentang Kami',
-            subtitle: 'Paguyuban Pengrajin Keramik Dinoyo',
-            trailing: ShareButton(),
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _hero(),
-                  _stats(),
-                  _sejarah(),
-                  _paguyuban(),
-                  _misi(),
-                  const WorkshopCta(),
-                ],
+    final canPop = Navigator.of(context).canPop();
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            AppTopBar(
+              title: 'Tentang Kami',
+              subtitle: 'Paguyuban Pengrajin Keramik Dinoyo',
+              showBack: canPop,
+              trailing: const ShareButton(),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _hero(),
+                    _stats(),
+                    _sejarah(),
+                    _paguyuban(),
+                    _misi(),
+                    WorkshopCta(
+                      onPressed: () {
+                        widget.onNavigate(AppTab.direktori);
+                        Navigator.of(context).maybePop();
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -52,38 +70,50 @@ class _AboutScreenState extends State<AboutScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20),
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: AppColors.border),
+                boxShadow: AppShadows.card,
+              ),
+              clipBehavior: Clip.antiAlias,
               child: Image.asset(
                 'assets/images/paguyuban_banner.jpg',
-                height: 200,
+                height: 204,
                 width: double.infinity,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => const ImagePlaceholder(
                   label: '[ Foto Paguyuban Pengrajin Keramik Dinoyo ]',
-                  height: 200,
-                  radius: 20,
+                  height: 204,
+                  radius: 0,
                 ),
               ),
             ),
-            const SizedBox(height: 16),
-            const PillChip('Paguyuban pengrajin keramik Dinoyo'),
+            const SizedBox(height: 18),
+            const PillChip(
+              'Paguyuban Pengrajin Keramik Dinoyo',
+              icon: Icons.verified_outlined,
+            ),
             const SizedBox(height: 12),
-            Text('Tentang Kampung Wisata Keramik Dinoyo',
-                style: AppText.h2.copyWith(fontSize: 26)),
+            Text(
+              'Tentang Kampung Wisata Keramik Dinoyo',
+              style: AppText.h2.copyWith(fontSize: 26, height: 1.18),
+            ),
             const SizedBox(height: 10),
             Text(
-              'Platform ini dikelola oleh Paguyuban Pengrajin Keramik Dinoyo - sebuah organisasi lokal yang mewadahi para pengrajin keramik di kawasan Dinoyo. Paguyuban ini berfungsi sebagai jembatan antara pengrajin dan pengunjung, memastikan setiap toko mendapat visibilitas yang adil dan informasi yang ditampilkan selalu akurat.',
-              style: AppText.body13,
+              'Platform ini dikelola oleh Paguyuban Pengrajin Keramik Dinoyo — sebuah organisasi lokal yang mewadahi para pengrajin keramik di kawasan Dinoyo sebagai jembatan antara sanggar kriya dan pengunjung dengan visibilitas yang adil serta informasi akurat.',
+              style: AppText.body14.copyWith(height: 1.58),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
                   child: AppButton(
                     label: 'Jelajahi Sejarah',
-                    trailingIcon: Icons.arrow_forward,
-                    onPressed: () => widget.onNavigate(AppTab.sejarah),
+                    trailingIcon: Icons.arrow_forward_rounded,
+                    minHeight: 48,
+                    onPressed: _openHistoryTab,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -91,12 +121,15 @@ class _AboutScreenState extends State<AboutScreen> {
                   child: AppButton(
                     label: 'Lihat Paguyuban',
                     variant: AppButtonVariant.outline,
+                    minHeight: 48,
                     onPressed: () {
                       final ctx = _paguyubanKey.currentContext;
                       if (ctx != null) {
-                        Scrollable.ensureVisible(ctx,
-                            duration: const Duration(milliseconds: 350),
-                            curve: Curves.easeOut);
+                        Scrollable.ensureVisible(
+                          ctx,
+                          duration: const Duration(milliseconds: 350),
+                          curve: Curves.easeOut,
+                        );
                       }
                     },
                   ),
@@ -110,18 +143,33 @@ class _AboutScreenState extends State<AboutScreen> {
   Widget _stats() {
     Widget stat(String value, String label) => Expanded(
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
             decoration: BoxDecoration(
-              color: AppColors.tan,
-              borderRadius: BorderRadius.circular(16),
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.border),
+              boxShadow: AppShadows.card,
             ),
             child: Column(
               children: [
-                Text(value,
-                    style: AppText.inter(
-                        size: 20, weight: FontWeight.w700, color: AppColors.primary)),
-                const SizedBox(height: 2),
-                Text(label, style: AppText.body12),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.serif(
+                    size: 21,
+                    weight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: AppText.body12,
+                ),
               ],
             ),
           ),
@@ -129,11 +177,15 @@ class _AboutScreenState extends State<AboutScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
-        children: gapped([
-          stat('1930-an', 'Awal sejarah'),
-          stat('30+', 'Pengrajin'),
-          stat('12', 'Workshop'),
-        ], 10, horizontal: true),
+        children: gapped(
+          [
+            stat('1930-an', 'Awal Sejarah'),
+            stat('30+', 'Pengrajin'),
+            stat('12', 'Workshop'),
+          ],
+          10,
+          horizontal: true,
+        ),
       ),
     );
   }
@@ -143,36 +195,46 @@ class _AboutScreenState extends State<AboutScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.border),
+                boxShadow: AppShadows.card,
+              ),
+              clipBehavior: Clip.antiAlias,
               child: Image.asset(
                 'assets/images/history_golden.jpg',
-                height: 180,
+                height: 184,
                 width: double.infinity,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => const ImagePlaceholder(
-                    label: '[ Foto Sejarah Kampung Keramik Dinoyo ]', height: 180),
+                  label: '[ Foto Sejarah Kampung Keramik Dinoyo ]',
+                  height: 184,
+                  radius: 0,
+                ),
               ),
             ),
-            const SizedBox(height: 16),
-            Text('Sejarah Kampung Keramik Dinoyo', style: AppText.h3),
+            const SizedBox(height: 18),
+            Text('Sejarah Kampung Keramik Dinoyo', style: AppText.h2),
             const SizedBox(height: 10),
             Text(
               'Kampung Wisata Keramik Dinoyo terletak di Jl. MT Haryono IX, Kelurahan Dinoyo, Kota Malang. Sejak era 1950-an, kawasan ini menjadi sentra produksi keramik yang dikenal luas di Jawa Timur. Puluhan pengrajin yang tinggal dan berkarya di kampung ini mewarisi teknik pembuatan keramik dari generasi ke generasi.',
-              style: AppText.body13,
+              style: AppText.body13.copyWith(height: 1.58),
             ),
             const SizedBox(height: 10),
             Text(
-              'Platform digital ini hadir untuk memperkenalkan kekayaan budaya keramik Dinoyo kepada wisatawan, pelajar, dan masyarakat luas - sekaligus memudahkan mereka menemukan dan menghubungi langsung para pengrajin yang ada di kampung ini.',
-              style: AppText.body13,
+              'Platform digital ini hadir untuk memperkenalkan kekayaan budaya keramik Dinoyo kepada wisatawan, pelajar, dan masyarakat luas — sekaligus memudahkan mereka menemukan dan menghubungi langsung para pengrajin di kampung ini.',
+              style: AppText.body13.copyWith(height: 1.58),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             AppButton(
               label: 'Selengkapnya',
               variant: AppButtonVariant.outline,
-              trailingIcon: Icons.arrow_forward,
+              trailingIcon: Icons.arrow_forward_rounded,
               expand: false,
-              onPressed: () => widget.onNavigate(AppTab.sejarah),
+              minHeight: 46,
+              onPressed: _openHistoryTab,
             ),
           ],
         ),
@@ -181,7 +243,12 @@ class _AboutScreenState extends State<AboutScreen> {
   Widget _paguyuban() => Container(
         key: _paguyubanKey,
         width: double.infinity,
-        color: AppColors.sand,
+        decoration: const BoxDecoration(
+          color: AppColors.sand,
+          border: Border.symmetric(
+            horizontal: BorderSide(color: AppColors.border),
+          ),
+        ),
         padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,42 +256,58 @@ class _AboutScreenState extends State<AboutScreen> {
             Row(
               children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: AppShadows.primaryButton,
                   ),
-                  child: const Icon(Icons.groups_outlined,
-                      size: 20, color: AppColors.background),
+                  child: const Icon(
+                    Icons.groups_outlined,
+                    size: 21,
+                    color: AppColors.background,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text('Paguyuban Pengrajin Keramik Dinoyo',
-                      style: AppText.h3),
+                  child: Text(
+                    'Paguyuban Pengrajin Keramik Dinoyo',
+                    style: AppText.h3,
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Text(
-              'Paguyuban ini berfungsi sebagai jembatan antara pengrajin dan pengunjung, memastikan setiap toko mendapat visibilitas yang adil dan informasi yang ditampilkan selalu akurat.',
-              style: AppText.body13,
+              'Paguyuban berfungsi sebagai wadah kolaborasi pengrajin dan ruang sambut pengunjung, memastikan setiap sanggar mendapat visibilitas setara dan informasi direktori selalu terjaga.',
+              style: AppText.body13.copyWith(height: 1.58),
             ),
             const SizedBox(height: 10),
             Text(
-              'Paguyuban juga mengoordinasikan kegiatan workshop edukasi, pameran bersama, dan program pelestarian budaya keramik tradisional.',
-              style: AppText.body13,
+              'Selain itu, paguyuban mengoordinasikan kegiatan workshop edukasi sekolah, pameran kriya bersama, dan program pelestarian teknik keramik tradisional.',
+              style: AppText.body13.copyWith(height: 1.58),
             ),
-            const SizedBox(height: 14),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+            const SizedBox(height: 16),
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.border),
+                boxShadow: AppShadows.card,
+              ),
+              clipBehavior: Clip.antiAlias,
               child: Image.asset(
                 'assets/images/workshop_action.jpg',
-                height: 170,
+                height: 176,
                 width: double.infinity,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => const ImagePlaceholder(
-                    label: '[ Foto Kegiatan Paguyuban Pengrajin ]', height: 170),
+                  label: '[ Foto Kegiatan Paguyuban Pengrajin ]',
+                  height: 176,
+                  radius: 0,
+                ),
               ),
             ),
           ],
@@ -236,13 +319,15 @@ class _AboutScreenState extends State<AboutScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Misi Platform', style: AppText.h2),
+            const PillChip('Nilai & Komitmen'),
             const SizedBox(height: 10),
+            Text('Misi Platform', style: AppText.h2),
+            const SizedBox(height: 8),
             Text(
               'Kami menghubungkan pengunjung dengan cerita, pengrajin, dan karya asli Dinoyo melalui pengalaman digital yang jelas, rapi, dan mudah diakses.',
-              style: AppText.body13,
+              style: AppText.body13.copyWith(height: 1.58),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             ...gapped(const [
               FeatureCard(
                 icon: Icons.menu_book_outlined,

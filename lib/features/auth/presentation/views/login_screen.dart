@@ -42,7 +42,10 @@ class _LoginScreenState extends State<LoginScreen> {
     );
 
     if (success && mounted) {
-      showToast(context, widget.authViewModel.successMessage ?? 'Berhasil masuk.');
+      showToast(
+        context,
+        widget.authViewModel.successMessage ?? 'Berhasil masuk.',
+      );
       Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
     } else if (mounted && widget.authViewModel.errorMessage != null) {
       showToast(context, widget.authViewModel.errorMessage!);
@@ -62,297 +65,406 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: ListenableBuilder(
-        listenable: widget.authViewModel,
-        builder: (context, child) {
-          return SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _brandPanel(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-                  child: _form(),
-                ),
-              ],
-            ),
-          );
-        },
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: widget.authViewModel,
+          builder: (context, child) {
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _topActionRow(),
+                  const SizedBox(height: 16),
+                  _editorialHeader(),
+                  const SizedBox(height: 20),
+                  _sampleAccountsCard(),
+                  const SizedBox(height: 16),
+                  _formCard(),
+                  const SizedBox(height: 20),
+                  _footerLinks(),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _brandPanel() {
+  Widget _topActionRow() {
+    return Row(
+      children: [
+        SquareIconButton(
+          icon: Icons.arrow_back_rounded,
+          tooltip: 'Kembali ke situs',
+          size: 44,
+          onPressed: _backToSite,
+        ),
+        const Spacer(),
+        const PillChip(
+          'Portal Dinoyo',
+          background: AppColors.surfaceMuted,
+          foreground: AppColors.primaryDark,
+        ),
+      ],
+    );
+  }
+
+  Widget _editorialHeader() {
+    return Column(
+      children: [
+        Container(
+          width: 60,
+          height: 60,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.primary, AppColors.primaryDark],
+            ),
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: AppShadows.primaryButton,
+          ),
+          child: Text(
+            'KD',
+            style: AppText.serif(
+              size: 22,
+              weight: FontWeight.w700,
+              color: AppColors.background,
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          'Masuk ke Akun Anda',
+          textAlign: TextAlign.center,
+          style: AppText.h2.copyWith(fontSize: 26),
+        ),
+        const SizedBox(height: 6),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
+          child: Text(
+            'Akses kurasi AI, favorit sanggar, dan pengelolaan profil pengrajin Kampung Wisata Keramik Dinoyo.',
+            textAlign: TextAlign.center,
+            style: AppText.body13,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _sampleAccountsCard() {
     return Container(
-      width: double.infinity,
-      decoration: const BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
       ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppColors.background,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text('KD',
-                        style: AppText.inter(
-                            size: 13,
-                            weight: FontWeight.w700,
-                            color: AppColors.primary)),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text('Kampung Wisata Keramik Dinoyo',
-                        style: AppText.inter(
-                            size: 14,
-                            weight: FontWeight.w700,
-                            color: AppColors.background)),
-                  ),
-                  SquareIconButton(
-                    icon: Icons.arrow_back,
-                    tooltip: 'Kembali ke situs',
-                    background: const Color(0x26FFFFFF),
-                    color: AppColors.background,
-                    bordered: false,
-                    onPressed: _backToSite,
-                  ),
-                ],
+              const Icon(
+                Icons.touch_app_outlined,
+                size: 16,
+                color: AppColors.primary,
               ),
-              const SizedBox(height: 24),
-              const PillChip(
-                'Autentikasi Pengguna & Pengrajin',
-                background: Color(0x33FFFFFF),
-                foreground: AppColors.background,
-              ),
-              const SizedBox(height: 12),
-              Text('Selamat Datang di Dinoyo Ceramic Portal',
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Akun Contoh Cepat (Ketuk untuk isi otomatis)',
                   style: AppText.inter(
-                      size: 24,
-                      weight: FontWeight.w700,
-                      height: 1.2,
-                      color: AppColors.background)),
-              const SizedBox(height: 10),
-              Text(
-                'Masuk untuk mengakses layanan kurasi AI, pengelolaan profil pengrajin, favorit toko, dan pemesanan workshop.',
-                style: AppText.inter(size: 13, color: AppColors.tan),
+                    size: 11,
+                    weight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
               ),
             ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _sampleChip(
+                label: 'Admin',
+                icon: Icons.verified_user_outlined,
+                onTap: () => _fillSample('admin@dinoyo.id', 'admin123'),
+              ),
+              _sampleChip(
+                label: 'Pengrajin (Sari)',
+                icon: Icons.storefront_outlined,
+                onTap: () => _fillSample('sari@dinoyo.id', 'sari123'),
+              ),
+              _sampleChip(
+                label: 'Wisatawan (Robbi)',
+                icon: Icons.person_outline_rounded,
+                onTap: () => _fillSample('robbi@student.ac.id', 'robbi123'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sampleChip({
+    required String label,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    final activeEmail = _email.text.trim();
+    final isSelected = (label == 'Admin' && activeEmail == 'admin@dinoyo.id') ||
+        (label.startsWith('Pengrajin') && activeEmail == 'sari@dinoyo.id') ||
+        (label.startsWith('Wisatawan') &&
+            activeEmail == 'robbi@student.ac.id');
+    final radius = BorderRadius.circular(12);
+    return Material(
+      color: isSelected ? AppColors.tan : AppColors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(
+          color: isSelected ? AppColors.primary : AppColors.border,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 15, color: AppColors.primary),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: AppText.inter(
+                    size: 12,
+                    weight: FontWeight.w600,
+                    color: AppColors.ink,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _form() {
+  Widget _formCard() {
     final vm = widget.authViewModel;
-    return Form(
-      key: _formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Masuk ke Akun Anda', style: AppText.h2),
-          const SizedBox(height: 4),
-          Text('Gunakan email terdaftar atau akun uji coba di bawah ini.',
-              style: AppText.body13),
-          const SizedBox(height: 16),
-
-          // Quick fill preset pills for ease of grading/testing
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.tan,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadows.card,
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (vm.errorMessage != null) ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.offBg,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: AppColors.brick.withValues(alpha: 0.45),
+                  ),
+                ),
+                child: Row(
                   children: [
-                    const Icon(Icons.touch_app_outlined,
-                        size: 16, color: AppColors.primary),
-                    const SizedBox(width: 6),
-                    Text('Akun Contoh Cepat (Klik untuk isi otomatis):',
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      size: 18,
+                      color: AppColors.offFg,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        vm.errorMessage!,
                         style: AppText.inter(
-                            size: 11,
-                            weight: FontWeight.w700,
-                            color: AppColors.ink)),
+                          size: 12,
+                          weight: FontWeight.w500,
+                          color: AppColors.offFg,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    ActionChip(
-                      label: const Text('Admin', style: TextStyle(fontSize: 11)),
-                      backgroundColor: AppColors.white,
-                      onPressed: () => _fillSample('admin@dinoyo.id', 'admin123'),
+              ),
+              const SizedBox(height: 16),
+            ],
+            AppTextField(
+              label: 'Email atau Username',
+              hint: 'nama@email.com',
+              icon: Icons.mail_outline_rounded,
+              controller: _email,
+              required: true,
+              keyboardType: TextInputType.emailAddress,
+            ),
+            const SizedBox(height: 16),
+            AppTextField(
+              label: 'Kata Sandi',
+              hint: 'Masukkan minimal 6 karakter',
+              icon: Icons.lock_outline_rounded,
+              controller: _password,
+              required: true,
+              obscure: !_showPassword,
+              suffix: SizedBox(
+                width: 48,
+                height: 48,
+                child: IconButton(
+                  tooltip: _showPassword
+                      ? 'Sembunyikan kata sandi'
+                      : 'Tampilkan kata sandi',
+                  onPressed: () =>
+                      setState(() => _showPassword = !_showPassword),
+                  icon: Icon(
+                    _showPassword
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    size: 20,
+                    color: AppColors.muted,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              children: [
+                InkWell(
+                  onTap: () => setState(() => _remember = !_remember),
+                  borderRadius: BorderRadius.circular(10),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _remember
+                                ? Icons.check_box_rounded
+                                : Icons.check_box_outline_blank_rounded,
+                            size: 20,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text('Ingat saya', style: AppText.inter(size: 12)),
+                        ],
+                      ),
                     ),
-                    ActionChip(
-                      label: const Text('Pengrajin (Sari)', style: TextStyle(fontSize: 11)),
-                      backgroundColor: AppColors.white,
-                      onPressed: () => _fillSample('sari@dinoyo.id', 'sari123'),
+                  ),
+                ),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(44, 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  onPressed: () => showToast(
+                    context,
+                    'Silakan hubungi admin atau daftar akun baru.',
+                  ),
+                  child: Text(
+                    'Lupa kata sandi?',
+                    style: AppText.inter(
+                      size: 12,
+                      weight: FontWeight.w600,
+                      color: AppColors.primary,
                     ),
-                    ActionChip(
-                      label: const Text('Wisatawan (Robbi)', style: TextStyle(fontSize: 11)),
-                      backgroundColor: AppColors.white,
-                      onPressed: () => _fillSample('robbi@student.ac.id', 'robbi123'),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 18),
-
-          if (vm.errorMessage != null) ...[
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.brick.withAlpha(25),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.brick),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.error_outline, size: 18, color: AppColors.brick),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      vm.errorMessage!,
-                      style: AppText.inter(size: 12, color: AppColors.brick),
-                    ),
-                  ),
-                ],
-              ),
+            const SizedBox(height: 12),
+            AppButton(
+              label: vm.isLoading ? 'Memproses...' : 'Masuk',
+              fontSize: 14,
+              minHeight: 50,
+              onPressed: vm.isLoading ? null : _submit,
             ),
-            const SizedBox(height: 16),
           ],
+        ),
+      ),
+    );
+  }
 
-          AppTextField(
-            label: 'Email atau Username',
-            hint: 'nama@email.com',
-            icon: Icons.mail_outline,
-            controller: _email,
-            required: true,
-            keyboardType: TextInputType.emailAddress,
-          ),
-          const SizedBox(height: 16),
-          AppTextField(
-            label: 'Kata Sandi',
-            hint: 'Masukkan minimal 6 karakter',
-            icon: Icons.lock_outline,
-            controller: _password,
-            required: true,
-            obscure: !_showPassword,
-            suffix: TextButton(
-              onPressed: () => setState(() => _showPassword = !_showPassword),
+  Widget _footerLinks() {
+    return Column(
+      children: [
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text('Belum memiliki akun? ', style: AppText.body13),
+            TextButton(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(44, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        RegisterScreen(authViewModel: widget.authViewModel),
+                  ),
+                );
+              },
               child: Text(
-                _showPassword ? 'Sembunyikan' : 'Tampilkan',
+                'Daftar Sekarang',
                 style: AppText.inter(
-                  size: 12,
-                  weight: FontWeight.w600,
+                  size: 13,
+                  weight: FontWeight.w700,
                   color: AppColors.primary,
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              InkWell(
-                onTap: () => setState(() => _remember = !_remember),
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        _remember
-                            ? Icons.check_box
-                            : Icons.check_box_outline_blank,
-                        size: 20,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Text('Ingat saya', style: AppText.inter(size: 12)),
-                    ],
-                  ),
-                ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Center(
+          child: TextButton.icon(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+            ),
+            onPressed: _backToSite,
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              size: 16,
+              color: AppColors.primary,
+            ),
+            label: Text(
+              'Kembali ke Beranda',
+              style: AppText.inter(
+                size: 13,
+                weight: FontWeight.w600,
+                color: AppColors.primary,
               ),
-              const Spacer(),
-              TextButton(
-                onPressed: () => showToast(
-                  context,
-                  'Silakan hubungi admin atau daftar akun baru.',
-                ),
-                child: Text('Lupa kata sandi?',
-                    style: AppText.inter(
-                        size: 12,
-                        weight: FontWeight.w600,
-                        color: AppColors.primary)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          AppButton(
-            label: vm.isLoading ? 'Memproses...' : 'Masuk',
-            fontSize: 14,
-            minHeight: 52,
-            onPressed: vm.isLoading ? null : _submit,
-          ),
-          const SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('Belum memiliki akun? ', style: AppText.body13),
-              InkWell(
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => RegisterScreen(authViewModel: widget.authViewModel),
-                    ),
-                  );
-                },
-                child: Text(
-                  'Daftar Sekarang',
-                  style: AppText.inter(
-                    size: 13,
-                    weight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Center(
-            child: TextButton.icon(
-              onPressed: _backToSite,
-              icon: const Icon(Icons.arrow_back, size: 16, color: AppColors.primary),
-              label: Text('Kembali ke Beranda',
-                  style: AppText.inter(
-                      size: 13,
-                      weight: FontWeight.w600,
-                      color: AppColors.primary)),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

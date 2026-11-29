@@ -1,13 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../core/services/notification_service.dart';
 import '../features/ai_insight/presentation/viewmodels/ai_insight_viewmodel.dart';
-import '../features/auth/domain/entities/user.dart';
 import '../features/auth/presentation/viewmodels/auth_viewmodel.dart';
-import '../features/auth/presentation/views/profile_dialog.dart';
 import '../features/history/presentation/viewmodels/history_viewmodel.dart';
-import '../features/home/presentation/widgets/device_camera_sheet.dart';
 import '../features/home/presentation/widgets/dinoyo_map_card.dart';
-import '../features/home/presentation/widgets/notifications_sheet.dart';
 import '../features/shops/presentation/viewmodels/shop_viewmodel.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
@@ -58,7 +54,10 @@ class _HomeScreenState extends State<HomeScreen> {
       bottom: false,
       child: Column(
         children: [
-          _appBar(context),
+          const AppTopBar(
+            title: 'Kampung Dinoyo',
+            subtitle: 'Portofolio digital & direktori budaya',
+          ),
           Expanded(
             child: SingleChildScrollView(
               child: Column(
@@ -72,8 +71,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   _timelinePreview(),
                   _mapSection(),
                   _directoryPreview(),
-                  _deviceCameraAction(),
-                  const WorkshopCta(),
+                  WorkshopCta(
+                    onPressed: () => widget.onNavigate(AppTab.direktori),
+                  ),
                 ],
               ),
             ),
@@ -83,112 +83,55 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _appBar(BuildContext context) {
-    return ListenableBuilder(
-      listenable: widget.authViewModel,
-      builder: (context, child) {
-        final user = widget.authViewModel.currentUser;
-        return Container(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
-          decoration: const BoxDecoration(
-            color: AppColors.background,
-            border: Border(bottom: BorderSide(color: Color(0xB3D7C1A8))),
+  Widget _search() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      child: Semantics(
+        button: true,
+        label: 'Cari pengrajin, keramik, atau sejarah',
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: AppShadows.card,
           ),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text('KD',
-                    style: AppText.inter(
-                        size: 13,
-                        weight: FontWeight.w700,
-                        color: AppColors.background)),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: InkWell(
-                  onTap: () =>
-                      showUserProfileDialog(context, widget.authViewModel),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          child: Material(
+            color: AppColors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: AppColors.border),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => widget.onNavigate(AppTab.direktori),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 52),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Row(
                     children: [
-                      Text(
-                        user != null ? user.name : 'Kampung Keramik Dinoyo',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.inter(size: 14, weight: FontWeight.w700),
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: AppColors.tan,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(Icons.search_rounded,
+                            size: 19, color: AppColors.primary),
                       ),
-                      Text(
-                        user != null
-                            ? '${user.role.label} • Akun Aktif'
-                            : 'Portofolio digital & direktori budaya',
-                        style: AppText.inter(size: 10, color: AppColors.muted),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Cari pengrajin, keramik, atau sejarah...',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.body13,
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
-              SquareIconButton(
-                icon: Icons.notifications_none,
-                tooltip: 'Pusat Notifikasi',
-                onPressed: () => showNotificationsSheet(
-                    context, widget.notificationService),
-              ),
-              const SizedBox(width: 8),
-              if (user != null && user.isAdmin)
-                SquareIconButton(
-                  icon: Icons.admin_panel_settings_outlined,
-                  tooltip: 'Panel Admin',
-                  onPressed: () => Navigator.of(context).pushNamed('/admin'),
-                )
-              else
-                SquareIconButton(
-                  icon: user != null ? Icons.person : Icons.login,
-                  tooltip: user != null ? 'Profil Akun' : 'Masuk Akun',
-                  onPressed: () {
-                    if (user != null) {
-                      showUserProfileDialog(context, widget.authViewModel);
-                    } else {
-                      Navigator.of(context).pushNamed('/login');
-                    }
-                  },
-                ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _search() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-      child: Material(
-        color: AppColors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.border),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () => widget.onNavigate(AppTab.direktori),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            child: Row(
-              children: [
-                const Icon(Icons.search, size: 18, color: AppColors.muted),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text('Cari produk, toko, atau sejarah Dinoyo...',
-                      style: AppText.body13),
-                ),
-              ],
             ),
           ),
         ),
@@ -198,15 +141,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _hero() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            height: 220,
+          Container(
+            height: 248,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(26),
+              boxShadow: AppShadows.card,
+            ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(26),
               child: Stack(
+                fit: StackFit.expand,
                 children: [
                   PageView.builder(
                     controller: _heroController,
@@ -218,54 +166,94 @@ class _HomeScreenState extends State<HomeScreen> {
                       width: double.infinity,
                       errorBuilder: (_, _, _) => const ImagePlaceholder(
                         label: '[ Foto Banner Keramik Dinoyo ]',
-                        height: 220,
+                        height: 248,
                         radius: 0,
                       ),
                     ),
                   ),
-                  Positioned(
+                  const Positioned(
                     left: 0,
                     right: 0,
-                    bottom: 14,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (var i = 0; i < _heroImages.length; i++)
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            width: i == _heroPage ? 20 : 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: i == _heroPage
-                                  ? AppColors.primary
-                                  : const Color(0xCCFFFFFF),
-                              borderRadius: BorderRadius.circular(3),
+                    bottom: 0,
+                    height: 130,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.transparent, Color(0xB8261A14)],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 18,
+                    right: 18,
+                    bottom: 16,
+                    child: IgnorePointer(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _heroImages[_heroPage].$2,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.inter(
+                              size: 13,
+                              weight: FontWeight.w600,
+                              color: AppColors.white,
+                              height: 1.35,
                             ),
                           ),
-                      ],
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              for (var i = 0; i < _heroImages.length; i++)
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  margin: const EdgeInsets.only(right: 6),
+                                  width: i == _heroPage ? 22 : 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    color: i == _heroPage
+                                        ? AppColors.white
+                                        : const Color(0x80FFFFFF),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 14),
-          const PillChip('Sentra budaya & kerajinan keramik Kota Malang'),
+          const SizedBox(height: 20),
+          const PillChip('Sentra Budaya & Kerajinan Malang'),
           const SizedBox(height: 12),
           Text('Kampung Wisata\nKeramik Dinoyo', style: AppText.h1),
           const SizedBox(height: 10),
           Text(
-            'Menghadirkan karya seni semi-porselen, gerabah otentik, dan workshop edukasi sejak 1930-an. Nikmati perpaduan tradisi budaya lokal Jawa dan estetika ornamen Tiongkok.',
+            'Karya semi-porselen, gerabah otentik, dan workshop edukasi sejak 1930-an, perpaduan tradisi Jawa dan ornamen Tiongkok.',
             style: AppText.body14,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
                 child: AppButton(
-                  label: 'Jelajahi Sejarah',
-                  trailingIcon: Icons.arrow_forward,
+                  label: 'Sejarah Dinoyo',
+                  trailingIcon: Icons.arrow_forward_rounded,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 10,
+                  ),
                   onPressed: () => widget.onNavigate(AppTab.sejarah),
                 ),
               ),
@@ -274,6 +262,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: AppButton(
                   label: 'Lihat Direktori',
                   variant: AppButtonVariant.outline,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 10,
+                  ),
                   onPressed: () => widget.onNavigate(AppTab.direktori),
                 ),
               ),
@@ -286,32 +278,48 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _quickMenu() {
     Widget item(IconData icon, String label, int tab) => Expanded(
-          child: Material(
-            color: AppColors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: AppColors.border),
-            ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () => widget.onNavigate(tab),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: AppColors.tan,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(icon, size: 20, color: AppColors.primary),
+          child: Semantics(
+            button: true,
+            label: label,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: AppShadows.card,
+              ),
+              child: Material(
+                color: AppColors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  side: const BorderSide(color: AppColors.border),
+                ),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => widget.onNavigate(tab),
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 2, vertical: 12),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: AppColors.tan,
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                          child: Icon(icon, size: 21, color: AppColors.primary),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.inter(
+                              size: 11, weight: FontWeight.w600),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    Text(label,
-                        style: AppText.inter(size: 11, weight: FontWeight.w600)),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -319,13 +327,13 @@ class _HomeScreenState extends State<HomeScreen> {
         );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       child: Row(
         children: gapped([
-          item(Icons.schedule, 'Sejarah', AppTab.sejarah),
+          item(Icons.history_edu_outlined, 'Sejarah', AppTab.sejarah),
           item(Icons.storefront_outlined, 'Direktori', AppTab.direktori),
-          item(Icons.auto_awesome, 'AI Kurator', AppTab.aiKurator),
-          item(Icons.place_outlined, 'Peta & GPS', AppTab.kontak),
+          item(Icons.auto_awesome_outlined, 'AI Kurator', AppTab.aiKurator),
+          item(Icons.location_on_outlined, 'Lokasi', AppTab.kontak),
         ], 10, horizontal: true),
       ),
     );
@@ -333,63 +341,132 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _aiAdvisorBanner() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: AppColors.ink,
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: AppShadows.card,
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: const Icon(Icons.auto_awesome,
-                  size: 26, color: AppColors.background),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF2A1C15), Color(0xFF452B1E)],
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Konsultasi AI Kurator Seni',
-                      style: AppText.inter(
-                          size: 15,
-                          weight: FontWeight.w700,
-                          color: AppColors.background)),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Bingung memilih keramik atau suvenir? Dapatkan rekomendasi berbasis AI sekarang.',
-                    style: AppText.inter(size: 11, color: AppColors.tan),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -40,
+                top: -40,
+                child: Container(
+                  width: 130,
+                  height: 130,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.35),
+                      width: 18,
+                    ),
                   ),
-                ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.background,
-                foregroundColor: AppColors.ink,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Icon(Icons.auto_awesome_outlined,
+                              size: 24, color: AppColors.background),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            'Konsultasi AI Kurator',
+                            style: AppText.serif(
+                              size: 19,
+                              color: AppColors.background,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Bingung memilih keramik atau suvenir? Dapatkan rekomendasi berbasis AI.',
+                      style: AppText.inter(
+                          size: 13, color: AppColors.tan, height: 1.5),
+                    ),
+                    const SizedBox(height: 16),
+                    Material(
+                      color: AppColors.background,
+                      borderRadius: BorderRadius.circular(999),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(999),
+                        onTap: () => widget.onNavigate(AppTab.aiKurator),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 44),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text('Tanya AI',
+                                    style: AppText.inter(
+                                        size: 13, weight: FontWeight.w700)),
+                                const SizedBox(width: 8),
+                                const Icon(Icons.arrow_forward_rounded,
+                                    size: 16, color: AppColors.ink),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              onPressed: () => widget.onNavigate(AppTab.aiKurator),
-              child: const Text('Tanya AI', style: TextStyle(fontSize: 12)),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _about() {
+    Widget stat(String value, String label) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              children: [
+                Text(value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.serif(
+                        size: 16, color: AppColors.primaryDark)),
+                const SizedBox(height: 2),
+                Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.inter(size: 10, color: AppColors.muted)),
+              ],
+            ),
+          ),
+        );
+
     return Container(
       width: double.infinity,
       color: AppColors.sand,
@@ -398,26 +475,44 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SectionHeader(title: 'Tentang Kampung Keramik Dinoyo'),
-          const SizedBox(height: 14),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Image.asset(
-              'assets/images/workshop_action.jpg',
-              height: 180,
-              width: double.infinity,
-              fit: BoxFit.cover,
+          const SizedBox(height: 16),
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: AppShadows.card,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Image.asset(
+                'assets/images/workshop_action.jpg',
+                height: 190,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const ImagePlaceholder(
+                  label: '[ Foto Workshop ]',
+                  height: 190,
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 14),
-          Text(
-            'Sentra industri & wisata bersejarah sejak era Kerajaan Kanjuruhan (abad ke-8 M) dan rintisan modern 1930. Ditetapkan sebagai proyek percontohan semi-porselen pemerintah pada tahun 1957 dengan tungku 1.200°C dan motif miring yang memikat.',
-            style: AppText.body13,
+          const SizedBox(height: 12),
+          Row(
+            children: gapped([
+              stat('1930-an', 'Awal Sejarah'),
+              stat('30+', 'Pengrajin'),
+              stat('1.200°C', 'Tungku Bakar'),
+            ], 8, horizontal: true),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
+          Text(
+            'Sentra industri & wisata bersejarah sejak era Kerajaan Kanjuruhan (abad ke-8 M) dan rintisan modern 1930. Proyek percontohan semi-porselen pemerintah tahun 1957 dengan tungku 1.200°C dan motif miring yang memikat.',
+            style: AppText.body13.copyWith(height: 1.6),
+          ),
+          const SizedBox(height: 16),
           AppButton(
             label: 'Pelajari Sejarah Lengkap',
             variant: AppButtonVariant.outline,
-            trailingIcon: Icons.arrow_forward,
+            trailingIcon: Icons.arrow_forward_rounded,
             expand: false,
             onPressed: () => widget.onNavigate(AppTab.sejarah),
           ),
@@ -440,56 +535,68 @@ class _HomeScreenState extends State<HomeScreen> {
             onAction: () => widget.onNavigate(AppTab.sejarah),
             padding: const EdgeInsets.symmetric(horizontal: 20),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: gapped([
-                for (var i = 0; i < eras.length; i++)
-                  Container(
-                    width: 170,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.tan,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 24,
-                          height: 24,
-                          alignment: Alignment.center,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primary,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Text('${i + 1}',
-                              style: AppText.inter(
-                                  size: 11,
-                                  weight: FontWeight.w700,
-                                  color: AppColors.background)),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: gapped([
+                  for (var i = 0; i < eras.length; i++)
+                    Semantics(
+                      button: true,
+                      label: 'Era ${eras[i].chip}',
+                      child: Container(
+                        width: 184,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: AppShadows.card,
                         ),
-                        const SizedBox(height: 8),
-                        Text(eras[i].chip, style: AppText.cardTitle),
-                        const SizedBox(height: 4),
-                        Text(eras[i].title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.body12),
-                      ],
+                        child: Material(
+                          color: AppColors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                            side: const BorderSide(color: AppColors.border),
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: () => widget.onNavigate(AppTab.sejarah),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  PillChip(
+                                    (i + 1).toString().padLeft(2, '0'),
+                                    background: AppColors.primary,
+                                    foreground: AppColors.white,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(eras[i].chip,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppText.serif(size: 16)),
+                                  const SizedBox(height: 6),
+                                  Text(eras[i].title,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppText.body12),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-              ], 12, horizontal: true),
+                ], 12, horizontal: true),
+              ),
             ),
           ),
         ],
       ),
     );
   }
-
   Widget _mapSection() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -505,6 +612,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _directoryPreview() {
+    return ListenableBuilder(
+      listenable: widget.shopViewModel,
+      builder: (context, _) {
     final shops = widget.shopViewModel.allShops;
     return Container(
       width: double.infinity,
@@ -539,56 +649,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
     );
-  }
-
-  Widget _deviceCameraAction() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border),
-          boxShadow: AppShadows.card,
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.tan,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.camera_alt_outlined,
-                  size: 22, color: AppColors.primary),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Dokumentasi Kunjungan', style: AppText.cardTitle),
-                  Text('Abadikan foto karya keramik Anda dengan kamera HP.',
-                      style: AppText.body12),
-                ],
-              ),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.background,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
-              ),
-              onPressed: () =>
-                  showDeviceCameraSheet(context, widget.notificationService),
-              child: const Text('Buka Kamera', style: TextStyle(fontSize: 11)),
-            ),
-          ],
-        ),
-      ),
+      },
     );
   }
 }

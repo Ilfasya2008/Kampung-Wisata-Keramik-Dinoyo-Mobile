@@ -17,7 +17,7 @@ InputDecoration appInputDecoration({
     filled: true,
     fillColor: AppColors.white,
     isDense: true,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
     prefixIcon: icon == null
         ? null
         : Icon(icon, size: 18, color: AppColors.muted),
@@ -25,7 +25,7 @@ InputDecoration appInputDecoration({
     suffixIcon: suffix,
     border: border(AppColors.border),
     enabledBorder: border(AppColors.border),
-    focusedBorder: border(AppColors.primary, 1.5),
+    focusedBorder: border(AppColors.primary, 1.6),
     errorBorder: border(AppColors.brick),
     focusedErrorBorder: border(AppColors.brick, 1.5),
   );

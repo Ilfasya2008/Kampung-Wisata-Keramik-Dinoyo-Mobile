@@ -1,8 +1,13 @@
+import 'package:flutter/foundation.dart';
+
 class AppConstants {
-  static const String analyticsApiBaseUrl = String.fromEnvironment(
+  static const String _envApiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:4000/api',
+    defaultValue: '',
   );
+  static String get analyticsApiBaseUrl => _envApiBaseUrl.isNotEmpty
+      ? _envApiBaseUrl
+      : (kIsWeb ? 'http://localhost:4000/api' : 'http://10.0.2.2:4000/api');
   static const String appName = 'Kampung Wisata Keramik Dinoyo';
   static const String appSubtitle = 'Portofolio digital & direktori budaya';
 
@@ -10,11 +15,20 @@ class AppConstants {
   static const double dinoyoLatitude = -7.942721;
   static const double dinoyoLongitude = 112.607425;
   static const String dinoyoAddress =
-      'Jl. MT Haryono IX No.336, Kelurahan Dinoyo, Kecamatan Lowokwaru, Kota Malang, Jawa Timur 65145';
+      'Jl. MT Haryono IX No.336, Kelurahan Dinoyo, Kecamatan Lowokwaru, Kota Malang, Jawa Timur 65144';
   static const String dinoyoMapsUrl =
       'https://www.google.com/maps/search/?api=1&query=-7.942721,112.607425';
-  static const String defaultWhatsApp = '6281234567890';
-  static const String contactEmail = 'info@keramikdinoyo.id';
+  static const String defaultWhatsApp = '6281235531979';
+  static const String defaultWhatsAppDisplay = '+62 812-3553-1979';
+  static const String officialWebsiteUrl =
+      'https://kampungkeramikdinoyo.wordpress.com/';
+  static const String officialWebsiteDisplay =
+      'kampungkeramikdinoyo.wordpress.com';
+  static const String operatingHours = 'Setiap Hari · 09.00 – 17.00 WIB';
+  static const String instagramUrl = 'https://www.instagram.com/dinoyoceramic/';
+  static const String facebookUrl =
+      'https://www.facebook.com/kampungwisatakeramikdinoyo/';
+  static const String tiktokUrl = 'https://www.tiktok.com/@dinoyoceramic3';
 
   // Kategori Produk & Workshop
   static const List<String> categories = [

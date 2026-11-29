@@ -43,6 +43,7 @@ class Shop {
   final bool active;
   final String? imageAsset;
   final String? coordinates;
+  final List<String> galleryImages;
 
   const Shop({
     required this.id,
@@ -58,6 +59,7 @@ class Shop {
     this.active = true,
     this.imageAsset,
     this.coordinates,
+    this.galleryImages = const [],
   });
 
   String get addressShort => address.split(' No.').first;
@@ -75,6 +77,7 @@ class Shop {
     bool? active,
     String? imageAsset,
     String? coordinates,
+    List<String>? galleryImages,
   }) =>
       Shop(
         id: id,
@@ -90,5 +93,6 @@ class Shop {
         active: active ?? this.active,
         imageAsset: imageAsset ?? this.imageAsset,
         coordinates: coordinates ?? this.coordinates,
+        galleryImages: galleryImages ?? this.galleryImages,
       );
 }

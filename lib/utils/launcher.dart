@@ -7,9 +7,7 @@ import 'dart:convert';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:kampung_wisata_keramik_dinoyo_app/core/constants/app_constants.dart';
 
-/// TODO: put the village's general WhatsApp number here (digits only, with
-/// country code), e.g. '6281234567890'. The Figma design only has the
-/// placeholder "08xx-xxxx-xxxx".
+/// Official Paguyuban Pengrajin Keramik Dinoyo WhatsApp contact (digits with country code).
 const String kVillageWhatsApp = AppConstants.defaultWhatsApp;
 void _trackWhatsappClick(String tokoSlug, String sumber) {
   unawaited(
@@ -23,11 +21,15 @@ void _trackWhatsappClick(String tokoSlug, String sumber) {
   );
 }
 
-String? _normalizePhone(String raw) {
+String? normalizeWhatsAppPhone(String raw) {
   if (raw.toLowerCase().contains('x')) return null; // still a placeholder
   var digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
   if (digits.length < 9) return null;
-  if (digits.startsWith('0')) digits = '62${digits.substring(1)}';
+  if (digits.startsWith('0')) {
+    digits = '62${digits.substring(1)}';
+  } else if (digits.startsWith('8')) {
+    digits = '62$digits';
+  }
   return digits;
 }
 
@@ -45,9 +47,15 @@ Future<void> openWhatsApp(
   String message =
       'Halo, saya ingin bertanya tentang Kampung Wisata Keramik Dinoyo.',
 }) async {
-  final number = _normalizePhone(phone ?? kVillageWhatsApp);
+  final rawPhone = phone ?? kVillageWhatsApp;
+  final number = normalizeWhatsAppPhone(rawPhone);
   if (number == null) {
-    showToast(context, 'Nomor WhatsApp belum diisi.');
+    showToast(
+      context,
+      phone != null
+          ? 'Nomor WhatsApp pemilik toko belum tersedia.'
+          : 'Nomor WhatsApp belum diisi.',
+    );
     return;
   }
   final uri = Uri.parse(
@@ -70,6 +78,24 @@ Future<void> openMaps(BuildContext context, String query, {String? coordinates})
   final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
   if (!ok && context.mounted) {
     showToast(context, 'Tidak bisa membuka Maps.');
+  }
+}
+
+Future<void> openExternalUrl(
+  BuildContext context,
+  String url, {
+  String? label,
+}) async {
+  final uri = Uri.tryParse(url);
+  if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+    if (context.mounted) {
+      showToast(context, 'Tautan ${label ?? 'resmi'} tidak valid.');
+    }
+    return;
+  }
+  final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+  if (!ok && context.mounted) {
+    showToast(context, 'Tidak bisa membuka ${label ?? 'tautan'}.');
   }
 }
 

@@ -41,7 +41,7 @@ class _DinoyoMapCardState extends State<DinoyoMapCard> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: AppColors.border),
         boxShadow: AppShadows.card,
       ),
@@ -52,10 +52,11 @@ class _DinoyoMapCardState extends State<DinoyoMapCard> {
           Stack(
             children: [
               SizedBox(
-                height: 180,
+                height: 190,
                 width: double.infinity,
                 child: Semantics(
-                  label: 'Peta OpenStreetMap Kampung Wisata Keramik Dinoyo. Geser dan cubit untuk menggeser atau memperbesar peta.',
+                  label:
+                      'Peta OpenStreetMap Kampung Wisata Keramik Dinoyo. Geser dan cubit untuk menggeser atau memperbesar peta.',
                   child: ExcludeSemantics(
                     child: FlutterMap(
                       options: const MapOptions(
@@ -67,8 +68,10 @@ class _DinoyoMapCardState extends State<DinoyoMapCard> {
                       ),
                       children: [
                         TileLayer(
-                          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                          userAgentPackageName: 'kampung_wisata_keramik_dinoyo_app',
+                          urlTemplate:
+                              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                          userAgentPackageName:
+                              'kampung_wisata_keramik_dinoyo_app',
                           errorTileCallback: (_, _, _) {},
                           tileDisplay: const TileDisplay.fadeIn(),
                         ),
@@ -76,14 +79,37 @@ class _DinoyoMapCardState extends State<DinoyoMapCard> {
                           markers: [
                             Marker(
                               point: _dinoyo,
-                              width: 42,
+                              width: 48,
                               height: 48,
-                              child: const Icon(Icons.location_pin, color: Colors.red, size: 42),
+                              child: Center(
+                                child: Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: AppColors.white,
+                                      width: 2.5,
+                                    ),
+                                    boxShadow: AppShadows.primaryButton,
+                                  ),
+                                  child: const Icon(
+                                    Icons.location_on_rounded,
+                                    color: AppColors.background,
+                                    size: 22,
+                                  ),
+                                ),
+                              ),
                             ),
                           ],
                         ),
                         RichAttributionWidget(
-                          attributions: [TextSourceAttribution('© OpenStreetMap contributors')],
+                          attributions: [
+                            TextSourceAttribution(
+                              '© OpenStreetMap contributors',
+                            ),
+                          ],
                           alignment: AttributionAlignment.bottomRight,
                         ),
                       ],
@@ -94,24 +120,42 @@ class _DinoyoMapCardState extends State<DinoyoMapCard> {
               Positioned(
                 top: 12,
                 left: 12,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.place, size: 14, color: AppColors.background),
-                      const SizedBox(width: 4),
-                       Text('Peta OpenStreetMap',
-                          style: AppText.inter(
+                right: 12,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.white.withValues(alpha: 0.94),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: AppColors.border),
+                      boxShadow: AppShadows.card,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.place_rounded,
+                          size: 15,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            'Jl. MT Haryono IX, Dinoyo',
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.inter(
                               size: 11,
                               weight: FontWeight.w700,
-                              color: AppColors.background)),
-                    ],
+                              color: AppColors.ink,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -122,39 +166,78 @@ class _DinoyoMapCardState extends State<DinoyoMapCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Kampung Wisata Keramik Dinoyo', style: AppText.cardTitle),
+                Text(
+                  'Kampung Wisata Keramik Dinoyo',
+                  style: AppText.serif(size: 17, weight: FontWeight.w700),
+                ),
                 const SizedBox(height: 4),
                 Text(AppConstants.dinoyoAddress, style: AppText.body12),
                 const SizedBox(height: 8),
-                Row(
-                  children: [
-                    const Icon(Icons.my_location,
-                        size: 14, color: AppColors.primary),
-                    const SizedBox(width: 6),
-                    Text('Koordinat: -7.942721, 112.607425',
-                        style: AppText.inter(size: 11, color: AppColors.muted)),
-                  ],
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.my_location_rounded,
+                        size: 14,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          '-7.942721, 112.607425 · Kota Malang',
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.inter(
+                            size: 11,
+                            weight: FontWeight.w600,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 if (_distanceInfo != null) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.tan,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.22),
+                      ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.navigation,
-                            size: 16, color: AppColors.primary),
+                        const Icon(
+                          Icons.near_me_rounded,
+                          size: 16,
+                          color: AppColors.primaryDark,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(_distanceInfo!,
-                              style: AppText.inter(
-                                  size: 12,
-                                  weight: FontWeight.w700,
-                                  color: AppColors.ink)),
+                          child: Text(
+                            _distanceInfo!,
+                            style: AppText.inter(
+                              size: 12,
+                              weight: FontWeight.w700,
+                              color: AppColors.ink,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -166,23 +249,32 @@ class _DinoyoMapCardState extends State<DinoyoMapCard> {
                     Expanded(
                       child: AppButton(
                         label: _isCheckingDistance
-                            ? 'Mendeteksi GPS...'
-                            : 'Cek Jarak (GPS)',
-                        icon: Icons.gps_fixed,
+                            ? 'Mendeteksi...'
+                            : 'Cek Jarak',
+                        icon: Icons.gps_fixed_rounded,
                         variant: AppButtonVariant.outline,
                         fontSize: 12,
-                        minHeight: 46,
+                        minHeight: 48,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 10,
+                        ),
                         onPressed: _isCheckingDistance ? null : _checkDistance,
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: AppButton(
-                        label: 'Buka di Maps',
+                        label: 'Google Maps',
                         icon: Icons.map_outlined,
                         fontSize: 12,
-                        minHeight: 46,
-                        onPressed: () => openMaps(context, AppConstants.dinoyoAddress),
+                        minHeight: 48,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 10,
+                        ),
+                        onPressed: () =>
+                            openMaps(context, AppConstants.dinoyoAddress),
                       ),
                     ),
                   ],
