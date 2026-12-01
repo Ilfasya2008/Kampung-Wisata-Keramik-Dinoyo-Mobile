@@ -507,13 +507,13 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             children: gapped([
               stat('1930-an', 'Awal Sejarah'),
-              stat('30+', 'Pengrajin'),
+              stat('24+', 'Toko Aktif'),
               stat('1.200°C', 'Tungku Bakar'),
             ], 8, horizontal: true),
           ),
           const SizedBox(height: 16),
           Text(
-            'Sentra industri & wisata bersejarah sejak era Kerajaan Kanjuruhan (abad ke-8 M) dan rintisan modern 1930. Proyek percontohan semi-porselen pemerintah tahun 1957 dengan tungku 1.200°C dan motif miring yang memikat.',
+            'Sentra industri & wisata bersejarah di kawasan Dinoyo yang dirintis secara swadaya sejak 1930 dan berkembang menjadi sentra semi-porselen sejak pendirian pabrik percontohan tahun 1957 dengan tungku 1.200°C serta motif miring khas.',
             style: AppText.body13.copyWith(height: 1.6),
           ),
           const SizedBox(height: 16),

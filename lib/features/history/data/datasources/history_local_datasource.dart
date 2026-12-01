@@ -10,16 +10,16 @@ class HistoryLocalDataSourceImpl implements HistoryLocalDataSource {
       id: 'era_kanjuruhan',
       chip: 'Abad ke-8 M',
       period: 'Zaman Kuno (760 M)',
-      title: 'Akar Budaya Tanah Liat Kerajaan Kanjuruhan',
+      title: 'Jejak Peradaban Kerajaan Kanjuruhan',
       description:
-          'Kawasan Dinoyo memiliki sejarah peradaban tanah liat yang sangat tua, berakar dari era Kerajaan Kanjuruhan (abad ke-8 Masehi) yang berpusat di sekitar lembah Sungai Metro dan Brantas Malang. Penemuan artefak gerabah biskuit, wadah air suci, dan bata kuno di Situs Candi Badut membuktikan kemahiran masyarakat Dinoyo dalam mengolah lempung tanah liat sejak ribuan tahun lalu.',
+          'Kawasan Dinoyo memiliki akar sejarah tua sejak era Kerajaan Kanjuruhan (abad ke-8 Masehi) yang berpusat di sekitar lembah Sungai Metro dan Brantas, Malang. Keberadaan peradaban ini tercatat dalam Prasasti Dinoyo (682 Saka / 760 M) pada masa Raja Gajayana serta peninggalan Candi Badut, sebelum tradisi pengolahan tanah liat berkembang di wilayah Dinoyo.',
       culturalSignificance:
-          'Tanah liat Dinoyo yang bersumber dari endapan aluvial Sungai Brantas dipercaya memiliki elastisitas alami yang kokoh dan menyatu dengan spiritualitas masyarakat Jawa kuno.',
+          'Tanah liat aluvial di sekitar lembah Sungai Brantas sejak lama dimanfaatkan masyarakat lokal dan menjadi fondasi kuat bagi lahirnya sentra kerajinan gerabah di kemudian hari.',
       imageAsset: 'assets/images/history_1930.jpg',
       keyMilestones: [
-        'Ditemukannya artefak gerabah abad ke-8 di kawasan Dinoyo',
-        'Kaitan erat dengan Prasasti Dinoyo bertarikh 760 M',
-        'Penggunaan bahan lempung bantaran Sungai Brantas'
+        'Prasasti Dinoyo bertarikh 682 Saka (760 M) peninggalan Kerajaan Kanjuruhan',
+        'Situs sejarah Candi Badut pada masa pemerintahan Raja Gajayana',
+        'Pemanfaatan lempung aluvial di kawasan lembah Sungai Brantas'
       ],
     ),
     HistoryEraModel(
@@ -28,30 +28,30 @@ class HistoryLocalDataSourceImpl implements HistoryLocalDataSource {
       period: 'Era Kolonial 1930-an',
       title: 'Rintisan Industri Gerabah Rakyat',
       description:
-          'Masyarakat Dinoyo mulai memproduksi gerabah secara massal sebagai mata pencaharian utama warga di luar pertanian. Produk yang dibuat berupa peralatan rumah tangga seperti gentong air, kreweng, kendi, dan cobek dengan teknik meja putar tradisional (throwing) dan pembakaran sekam padi terbuka.',
+          'Sekitar tahun 1930, masyarakat dan para petani di Dinoyo mulai merintis pembuatan gerabah tanah liat sawah secara swadaya sebagai mata pencaharian tambahan hingga utama. Produk awalnya berupa peralatan rumah tangga seperti gentong air, kreweng, kendi, dan cobek dengan teknik meja putar tradisional dan pembakaran terbuka.',
       culturalSignificance:
-          'Awal mula terbentuknya pemukiman perajin yang saling bertetangga dan membentuk etos kerja gotong royong khas "Kampung Gerabah Dinoyo".',
+          'Awal mula terbentuknya komunitas perajin yang saling bertetangga dan mewariskan keterampilan mengolah tanah liat secara turun-temurun di Dinoyo.',
       imageAsset: 'assets/images/history_1930.jpg',
       keyMilestones: [
-        'Produksi kendi dan gentong air rumah tangga',
+        'Rintisan swadaya produksi kendi, gentong, dan peralatan rumah tangga',
         'Penerapan teknik meja putar manual tradisional',
-        'Transformasi warga tani menjadi komunitas perajin'
+        'Transformasi warga setempat menjadi sentra perajin gerabah'
       ],
     ),
     HistoryEraModel(
       id: 'era_1957',
       chip: '1957',
-      period: 'Tahun 1957',
-      title: 'Pabrik Percontohan Keramik Dinoyo',
+      period: 'Tahun 1953 - 1957',
+      title: 'Inovasi Porselen & Pabrik Keramik Dinoyo',
       description:
-          'Pemerintah Republik Indonesia melalui Departemen Perindustrian dan Balai Besar Keramik Bandung menetapkan Dinoyo sebagai proyek percontohan nasional. Didirikan pabrik keramik modern dengan bantuan tenaga ahli Jepang dan alumni ITB, memperkenalkan material porselen, kaolin, teknik cetak tuang (slip casting), jiggering, serta tungku pembakaran bersuhu tinggi (1.200°C).',
+          'Setelah pembentukan LEPPIN Departemen Perindustrian (1953) dan inovasi bahan tanah liat putih pada 1955, pemerintah mendirikan Pabrik Keramik Dinoyo (KY 5 / Keramika Yasa) pada tahun 1957 atas usulan Balai Peneliti Keramik Bandung yang diresmikan oleh Wakil Presiden Moh. Hatta. Pabrik percontohan ini memperkenalkan material kaolin, kuarsa, feldspar, teknik cetak tuang (slip casting), jiggering, serta tungku suhu tinggi sekitar 1.200?C.',
       culturalSignificance:
-          'Momen lompatan teknologi terpenting: transisi dari gerabah tanah liat merah biasa menjadi keramik semi-porselen putih halus yang berdaya tahan tinggi.',
+          'Momen lompatan teknologi terpenting: transisi dari gerabah tanah liat merah biasa menjadi keramik semi-porselen dan porselen putih yang lebih halus dan kuat.',
       imageAsset: 'assets/images/history_1957.jpg',
       keyMilestones: [
-        'Pembangunan Pabrik Keramik Kerjasama Pemerintah',
-        'Pengenalan formula kaolin, feldspar, dan kuarsa',
-        'Tungku suhu tinggi 1.200°C pertama di Jawa Timur'
+        'Inovasi tanah liat putih (1955) dan berdirinya Pabrik Keramik Dinoyo (1957)',
+        'Pengenalan sistem produksi slip casting, jiggering, dan bahan kaolin',
+        'Pembakaran keramik suhu tinggi sekitar 1.200?C'
       ],
     ),
     HistoryEraModel(
@@ -60,46 +60,46 @@ class HistoryLocalDataSourceImpl implements HistoryLocalDataSource {
       period: 'Era Keemasan',
       title: 'Masa Kejayaan, Koperasi KOPINKRA & Ekspor',
       description:
-          'Dinoyo mencapai puncak keemasannya dengan lebih dari 70 perajin aktif. Dibentuk Koperasi Pengrajin Keramik Dinoyo (KOPINKRA) yang mengoordinasikan pesanan besar. Karya keramik Dinoyo diekspor ke berbagai negara di Eropa (Belanda, Jerman), Jepang, dan Australia, terutama produk vas bunga hias, guci oriental, dan set poci porselen.',
+          'Keterampilan dari pabrik induk menyebar ke masyarakat sekitar hingga berkembang puluhan unit usaha keluarga di Dinoyo (bahkan mencapai ratusan pengrajin di Malang Raya pada puncaknya tahun 1998). Melalui wadah koperasi seperti KOPINKRA dan pemasaran kolektif, keramik Dinoyo menembus pasar kota-kota besar Indonesia serta ekspor ke luar negeri seperti Italia, Jepang, dan Australia.',
       culturalSignificance:
-          'Menjadi sentra keramik nasional kebanggaan Jawa Timur yang sejajar dengan Kasongan Yogyakarta dan Plered Purwakarta.',
+          'Mengukuhkan Dinoyo sebagai salah satu sentra keramik terkemuka di Jawa Timur dan Indonesia bersama sentra kerajinan tanah liat lainnya.',
       imageAsset: 'assets/images/history_golden.jpg',
       keyMilestones: [
-        'Didirikannya Koperasi Industri Keramik (KOPINKRA)',
-        'Tembus pasar ekspor Eropa, Jepang, dan Australia',
-        'Pemberdayaan lebih dari 70 unit usaha keluarga di satu kampung'
+        'Penguatan jaringan perajin lewat koperasi dan usaha keluarga',
+        'Pemasaran ke kota besar Indonesia serta ekspor ke Italia, Jepang, dan Australia',
+        'Puluhan sanggar produksi aktif berkembang di kawasan Jl. MT Haryono IX'
       ],
     ),
     HistoryEraModel(
       id: 'era_warisan_desain',
       chip: 'Warisan Seni',
-      period: 'Filosofi Seni',
-      title: 'Motif Miring & Akulturasi Tiongkok-Jawa',
+      period: 'Ciri Visual',
+      title: 'Motif Miring & Ragam Glasir Khas Dinoyo',
       description:
-          'Karya Dinoyo memiliki karakter visual yang sangat khas, yaitu "Motif Miring". Motif lukis kuas ini terinspirasi oleh postur dan gestur keanggunan perempuan Jawa saat melukis keramik dengan posisi duduk menyamping miring. Akulturasi estetika Dinasti Ming Tiongkok melahirkan glasir biru-putih (blue and white) dan seladon hijau yang legendaris.',
+          'Salah satu corak yang populer pada keramik Dinoyo adalah "Motif Miring", yakni pola lukis garis simetris dan diagonal sederhana yang memberi kesan rapi sekaligus elegan. Selain motif garis, para pengrajin juga mengembangkan beragam glasir klasik seperti biru-putih yang terinspirasi porselen Tiongkok, hijau seladon, hingga efek retak seribu (crackle).',
       culturalSignificance:
-          'Motif miring bukan sekadar dekorasi, melainkan cerminan keharmonisan rasa, kesabaran jiwa perajin, dan lambang pertumbuhan yang fleksibel.',
+          'Perpaduan teknik glasir porselen suhu tinggi dengan corak sederhana khas perajin lokal menjadikan keramik Dinoyo mudah dikenali dan diminati sebagai suvenir maupun dekorasi.',
       imageAsset: 'assets/images/history_motif.jpg',
       keyMilestones: [
-        'Lahirnya identitas visual "Motif Miring" khas Dinoyo',
-        'Pengembangan glasir biru-putih dan retak seribu (crackle)',
-        'Pencatatan warisan budaya tak benda Kota Malang'
+        'Pengembangan "Motif Miring" bergaris simetris khas Dinoyo',
+        'Eksplorasi glasir biru-putih, hijau seladon, dan retak seribu (crackle)',
+        'Diversifikasi produk menjadi guci, vas, poci, hingga suvenir acara'
       ],
     ),
     HistoryEraModel(
       id: 'era_krisis_2003',
       chip: '1998-2003',
       period: 'Era Transformasi',
-      title: 'Krisis Moneter, Gasifikasi & Kebangkitan UMKM',
+      title: 'Penutupan Pabrik Induk, Gasifikasi & UMKM Mandiri',
       description:
-          'Krisis moneter 1998 dan lonjakan harga minyak tanah menyebabkan pabrik induk sempat berhenti beroperasi pada tahun 2003. Namun perajin lokal tidak menyerah; mereka berinovasi mengonversi tungku pembakaran menjadi berbahan bakar gas LPG dan mendirikan galeri mandiri di depan rumah masing-masing sepanjang Jl. MT Haryono IX.',
+          'Pasca krisis ekonomi 1998 dan kenaikan biaya produksi, pabrik induk keramik milik pemerintah resmi berhenti beroperasi pada tahun 2003. Para pengrajin lokal mengambil alih estafet industri dengan membuka usaha rumahan (home industry) dan galeri mandiri di sepanjang Jl. MT Haryono IX, serta beralih dari tungku minyak tanah ke bahan bakar gas LPG yang lebih bersih dan efisien.',
       culturalSignificance:
-          'Ketangguhan dan kemandirian pengrajin lokal yang berhasil menyelamatkan tradisi keramik Dinoyo dari kepunahan industri modern.',
+          'Kemandirian dan daya tahan pengrajin rumahan berhasil menjaga keberlangsungan tradisi keramik Dinoyo hingga saat ini.',
       imageAsset: 'assets/images/history_krisis.jpg',
       keyMilestones: [
-        'Konversi teknologi tungku ke bahan bakar gas LPG ramah lingkungan',
-        'Lahirnya puluhan sanggar mandiri skala UMKM',
-        'Pembentukan Paguyuban Pengrajin Keramik Dinoyo'
+        'Penutupan pabrik induk tahun 2003 dan peralihan penuh ke UMKM rumahan',
+        'Konversi bahan bakar tungku pembakaran ke gas LPG',
+        'Pertumbuhan puluhan toko dan galeri keluarga di Jl. MT Haryono IX'
       ],
     ),
     HistoryEraModel(
@@ -108,13 +108,13 @@ class HistoryLocalDataSourceImpl implements HistoryLocalDataSource {
       period: '2010 - Sekarang',
       title: 'Kampung Wisata Tematik & Sentra Edu-Tour',
       description:
-          'Pemerintah Kota Malang meresmikan kawasan ini sebagai "Kampung Wisata Keramik Dinoyo". Lorong-lorong gang dihias dengan instalasi seni pecahan keramik keramik mozaik, mural edukasi, dan paket workshop interaktif bagi ribuan pelajar sekolah dan wisatawan domestik-internasional setiap tahunnya.',
+          'Pemerintah Kota Malang meresmikan kawasan ini sebagai "Kampung Wisata Keramik Dinoyo" pada tahun 2010. Koridor kampung dihias dengan mozaik pecahan keramik dan monumen tematik, sementara sekitar dua puluh lebih toko serta sanggar aktif membuka paket wisata edukasi pembuatan keramik bagi pelajar dan wisatawan.',
       culturalSignificance:
-          'Keramik Dinoyo hidup kembali bukan hanya sebagai barang dagangan, melainkan sebagai destinasi wisata budaya, laboratorium kriya, dan kebanggaan identitas Kota Malang.',
+          'Keramik Dinoyo berkembang tidak hanya sebagai sentra penjualan kerajinan dan suvenir, tetapi juga destinasi wisata budaya dan edukasi kebanggaan Kota Malang.',
       imageAsset: 'assets/images/history_kini.jpg',
       keyMilestones: [
-        'Peresmian Kampung Wisata Tematik Keramik Dinoyo',
-        'Pengembangan paket wisata edukasi (Edu-Tour) meja putar',
+        'Peresmian Kampung Wisata Keramik Dinoyo pada tahun 2010',
+        'Paket wisata edukasi (Edu-Tour) membentuk dan melukis keramik',
         'Integrasi portofolio digital & direktori online untuk pengunjung'
       ],
     ),
