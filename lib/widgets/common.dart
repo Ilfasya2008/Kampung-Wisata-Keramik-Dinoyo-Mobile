@@ -452,12 +452,14 @@ class AppTopBar extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.showBack = false,
+    this.leading,
     this.trailing,
   });
 
   final String title;
   final String? subtitle;
   final bool showBack;
+  final Widget? leading;
   final Widget? trailing;
 
   @override
@@ -476,6 +478,9 @@ class AppTopBar extends StatelessWidget {
               tooltip: 'Kembali',
               onPressed: () => Navigator.of(context).maybePop(),
             ),
+            const SizedBox(width: 12),
+          ] else if (leading != null) ...[
+            leading!,
             const SizedBox(width: 12),
           ],
           Expanded(

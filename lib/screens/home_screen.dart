@@ -54,9 +54,17 @@ class _HomeScreenState extends State<HomeScreen> {
       bottom: false,
       child: Column(
         children: [
-          const AppTopBar(
+          AppTopBar(
             title: 'Kampung Dinoyo',
             subtitle: 'Portofolio digital & direktori budaya',
+            leading: ClipOval(
+              child: Image.asset(
+                'assets/images/logo_kwkd.png',
+                width: 42,
+                height: 42,
+                fit: BoxFit.cover,
+              ),
+            ),
           ),
           Expanded(
             child: SingleChildScrollView(
