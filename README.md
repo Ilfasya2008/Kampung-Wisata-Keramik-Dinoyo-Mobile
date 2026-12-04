@@ -113,17 +113,17 @@ lib/
    ```bash
    flutter pub get
    ```
-3. **Jalankan terhubung ke Backend Produksi (disarankan):**
-   ```bash
-   flutter run --dart-define=API_BASE_URL=https://api.keramikdinoyoweb.my.id/api
-   ```
-   Atau ke backend lokal (emulator Android mengarah ke `10.0.2.2:4000/api`):
+3. **Jalankan aplikasi (default langsung terhubung ke Backend Produksi `https://api.keramikdinoyoweb.my.id/api`):**
    ```bash
    flutter run
    ```
+   Atau arahkan ke backend lokal saat pengembangan (emulator Android):
+   ```bash
+   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:4000/api
+   ```
 4. **Build APK Release untuk distribusi:**
    ```bash
-   flutter build apk --release --dart-define=API_BASE_URL=https://api.keramikdinoyoweb.my.id/api
+   flutter build apk --release
    ```
 5. **Analisis statis & pengujian:**
    ```bash

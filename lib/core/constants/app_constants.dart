@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 class AppConstants {
   static const String _envApiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
@@ -7,7 +5,7 @@ class AppConstants {
   );
   static String get analyticsApiBaseUrl => _envApiBaseUrl.isNotEmpty
       ? _envApiBaseUrl
-      : (kIsWeb ? 'http://localhost:4000/api' : 'http://10.0.2.2:4000/api');
+      : 'https://api.keramikdinoyoweb.my.id/api';
   static const String appName = 'Kampung Wisata Keramik Dinoyo';
   static const String appSubtitle = 'Portofolio digital & direktori budaya';
 

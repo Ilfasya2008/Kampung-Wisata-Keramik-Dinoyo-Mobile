@@ -256,9 +256,12 @@ void main() {
       },
     );
 
-    test('P2-6: AppConstants.analyticsApiBaseUrl exposes non-empty platform-aware default', () {
+    test('P2-6: AppConstants.analyticsApiBaseUrl exposes production default', () {
       expect(AppConstants.analyticsApiBaseUrl, isNotEmpty);
-      expect(AppConstants.analyticsApiBaseUrl, 'http://10.0.2.2:4000/api');
+      expect(
+        AppConstants.analyticsApiBaseUrl,
+        'https://api.keramikdinoyoweb.my.id/api',
+      );
     });
 
     testWidgets(
